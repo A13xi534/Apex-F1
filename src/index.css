@@ -1,0 +1,238 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', system-ui, sans-serif;
+    --font-display: 'Titillium Web', 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #090B10;
+    color: #F1F5F9;
+    height: auto;
+    min-height: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #090B10;
+    color: #F1F5F9;
+    margin: 0;
+    min-height: 100%;
+    overflow-x: clip;
+    overflow-y: visible;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+
+  #root {
+    min-height: 100%;
+    overflow-x: clip;
+  }
+
+  button,
+  [role='button'] {
+    touch-action: manipulation;
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+}
+
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes flashPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.9);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.animate-view-enter {
+  animation: viewEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-modal-pop {
+  animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-flash-pop {
+  animation: flashPop 0.22s ease-out both;
+}
+
+.touch-gamepad-btn {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek pit-wall scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0D1017;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #242C3D;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #38445E;
+}
+
+/* Telemetry carbon grid background with subtle broadcast racing glows */
+.pitwall-grid {
+  background-color: #080A0F;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 15% -10%, rgba(225, 6, 0, 0.14), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 92% 0%, rgba(14, 165, 233, 0.1), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 50% 105%, rgba(245, 158, 11, 0.06), transparent 60%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+/* Broadcast elevated glass cards */
+.f1-card {
+  background: linear-gradient(165deg, rgba(21, 27, 40, 0.94) 0%, rgba(13, 17, 26, 0.96) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 28px -18px rgba(0, 0, 0, 0.85);
+}
+
+.f1-card-hover {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease, background 0.18s ease;
+}
+
+@media (hover: hover) {
+  .f1-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.09),
+      0 18px 34px -18px rgba(0, 0, 0, 0.95);
+  }
+}
+
+.f1-hero-red {
+  background:
+    radial-gradient(ellipse 90% 80% at 100% 0%, rgba(225, 6, 0, 0.22), transparent 60%),
+    linear-gradient(145deg, rgba(25, 19, 28, 0.96) 0%, rgba(14, 18, 28, 0.97) 58%, rgba(10, 13, 20, 0.98) 100%);
+  border: 1px solid rgba(225, 6, 0, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 18px 40px -22px rgba(225, 6, 0, 0.45);
+}
+
+.f1-hero-gold {
+  background:
+    radial-gradient(ellipse 85% 75% at 100% 0%, rgba(245, 158, 11, 0.22), transparent 58%),
+    radial-gradient(ellipse 65% 60% at 0% 100%, rgba(225, 6, 0, 0.12), transparent 60%),
+    linear-gradient(145deg, rgba(28, 24, 24, 0.96) 0%, rgba(15, 19, 30, 0.97) 60%, rgba(10, 13, 20, 0.98) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 243, 199, 0.12),
+    0 18px 44px -22px rgba(245, 158, 11, 0.42);
+}
+
+.f1-glass-bar {
+  background: rgba(11, 14, 22, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.85);
+}
+
+.f1-racing-stripe {
+  background: linear-gradient(90deg, #E10600 0%, #FF4D4D 45%, #38BDF8 100%);
+}
+
+.f1-gold-stripe {
+  background: linear-gradient(90deg, #F59E0B 0%, #FDE68A 50%, #E10600 100%);
+}
+
+.f1-glow-btn-red {
+  background: linear-gradient(135deg, #E10600 0%, #C20500 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 10px 26px -10px rgba(225, 6, 0, 0.75);
+}
+
+.f1-glow-btn-red:hover {
+  background: linear-gradient(135deg, #F3120B 0%, #D90600 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 12px 30px -10px rgba(225, 6, 0, 0.9);
+}
+
+@keyframes subtlePulse {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+.animate-subtle-pulse {
+  animation: subtlePulse 2.4s ease-in-out infinite;
+}
