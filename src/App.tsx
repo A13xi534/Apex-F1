@@ -57,6 +57,7 @@ import {
   grantFactoryMoraleBonus,
   hirePersonalAgent,
   hireStaffCandidate,
+  hydrateCareer,
   investDriverSkillPoint,
   investInAsset,
   investNextSeasonRegulation,
@@ -755,6 +756,24 @@ export function App() {
       onSetStyle={(style) => {
         setCareer((prev) => (prev ? setDriverStyle(prev, style) : null));
         notifyAction('🕶️ Signature style paddock mise à jour !');
+      }}
+      onImportSave={(rawJson) => {
+        try {
+          const parsed = JSON.parse(rawJson);
+          if (!parsed || !Array.isArray(parsed.teams) || !Array.isArray(parsed.drivers) || (parsed.mode !== 'driver' && parsed.mode !== 'manager')) {
+            notifyAction('⚠️ Fichier de sauvegarde invalide.');
+            return false;
+          }
+          const slot = career.saveSlotId ?? 'slot-1';
+          const hydrated = hydrateCareer(parsed, slot);
+          saveCareer(hydrated);
+          setCareer(hydrated);
+          notifyAction(`✓ Sauvegarde importée (${hydrated.managerName} — S${hydrated.season} R${hydrated.currentRound}) !`);
+          return true;
+        } catch {
+          notifyAction('⚠️ Impossible de lire ce JSON de sauvegarde.');
+          return false;
+        }
       }}
       onExitToMenu={() => {
         setCareer(null);

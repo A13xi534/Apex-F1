@@ -923,6 +923,15 @@ export function generatePostRaceInterview(
           effects: { fanHype: 11, teamTrust: 5, sponsorRating: 4 },
           headlineQuote: `« On a répondu aux sceptiques sur la piste, et on a encore de la marge ! »`,
         },
+        {
+          id: 'mw-champagne',
+          tone: 'HUMOR',
+          toneLabel: 'Célébration Paddock',
+          text: `« Ce soir tout le garage a droit au champagne et à une grasse matinée… enfin jusqu'à 8h, car le travail continue déjà pour la suite ! »`,
+          effectsSummary: '+8 Hype Fans • +6 Harmonie • +5 Sponsors',
+          effects: { fanHype: 8, teammateRelation: 6, sponsorRating: 5 },
+          headlineQuote: `« Grasse matinée autorisée demain jusqu'à 8h pour célébrer cette victoire ! »`,
+        },
       ],
     });
   }
@@ -959,6 +968,15 @@ export function generatePostRaceInterview(
           effectsSummary: '+7 Harmonie Pilotes • +5 Hype Fans • +4 Sponsors',
           effects: { teammateRelation: 7, fanHype: 5, sponsorRating: 4 },
           headlineQuote: `« Je préfère une équipe audacieuse qui attaque plutôt que de jouer petit bras. »`,
+        },
+        {
+          id: 'md-sponsor-reassure',
+          tone: 'SPONSOR',
+          toneLabel: 'Rassurer les Sponsors',
+          text: `« Nos partenaires savent que la F1 est faite de hauts et de bas. Ce qui compte, c'est notre rythme intrinsèque et la réaction dès la prochaine manche. »`,
+          effectsSummary: '+9 Sponsors • +5 Confiance Conseil • +3 Hype',
+          effects: { sponsorRating: 9, teamTrust: 5, fanHype: 3 },
+          headlineQuote: `« Notre rythme intrinsèque est excellent, on rebondira dès la prochaine manche. »`,
         },
       ],
     });

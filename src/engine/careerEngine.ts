@@ -220,7 +220,7 @@ export function deleteSaveSlot(slotId: SaveSlotId): void {
   }
 }
 
-function hydrateCareer(parsed: Partial<CareerState>, slotId: SaveSlotId): CareerState {
+export function hydrateCareer(parsed: Partial<CareerState>, slotId: SaveSlotId): CareerState {
   const category: SeriesCategory = parsed.category ?? 'F1';
   const myTeamObj = (parsed.teams ?? []).find((t) => t.id === parsed.playerTeamId);
   return {

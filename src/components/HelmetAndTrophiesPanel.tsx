@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Award, Crown, Palette, ShieldCheck, Sparkles, Trophy } from 'lucide-react';
+import { Award, Check, Copy, Crown, Palette, ShieldCheck, Sparkles, Trophy, Upload } from 'lucide-react';
 import { ACHIEVEMENTS_CATALOG } from '../data/achievementsCatalog';
 import { LIFESTYLE_ITEMS } from '../data/lifestyleCatalog';
 import { CarLiveryConfig, CareerState, HelmetConfig, HelmetPattern, LiveryPattern } from '../types/f1';
@@ -386,7 +386,7 @@ export const HelmetPreviewSVG: React.FC<{
 };
 
 /* Bespoke 3D-Shaded Trophy SVGs — including the authentic mini Tire/Wheel Pole Position Award! */
-const TrophyIconSVG: React.FC<{ type: string }> = ({ type }) => {
+export const TrophyIconSVG: React.FC<{ type: string }> = ({ type }) => {
   if (type === 'POLE') {
     // Authentic Pirelli-Style Mini Slick Wheel "Trophée Roue Pole Position"
     return (
@@ -520,6 +520,51 @@ export const HelmetAndTrophiesPanel: React.FC<HelmetAndTrophiesPanelProps> = ({
   onActivateSpecialLivery,
 }) => {
   const [subTab, setSubTab] = useState<'STUDIO' | 'TROPHIES'>('STUDIO');
+  const [shareInput, setShareInput] = useState('');
+  const [shareMsg, setShareMsg] = useState<string | null>(null);
+  const helmetCode = `APEX-H|${state.helmetConfig.pattern}|${state.helmetConfig.primary}|${state.helmetConfig.secondary}|${state.helmetConfig.accent}`;
+  const liveryCode = `APEX-L|${state.liveryConfig.pattern}|${state.liveryConfig.primary}|${state.liveryConfig.secondary}|${state.liveryConfig.accent}`;
+
+  const flashShareMsg = (msg: string) => {
+    setShareMsg(msg);
+    setTimeout(() => setShareMsg((prev) => (prev === msg ? null : prev)), 2600);
+  };
+
+  const handleCopyCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      flashShareMsg('✓ Code copié !');
+    } catch {
+      setShareInput(code);
+      flashShareMsg('Code affiché dans le champ ci-dessous');
+    }
+  };
+
+  const handleApplyHelmetCode = () => {
+    const parts = shareInput.trim().toUpperCase().split('|');
+    const validPatterns: HelmetPattern[] = ['STRIPES', 'CHEVRON', 'HALO', 'FLAME', 'CARBON_WING', 'APEX_STAR'];
+    const isHex = (s: string) => /^#[0-9A-F]{6}$/.test(s);
+    if (parts.length !== 5 || parts[0] !== 'APEX-H' || !validPatterns.includes(parts[1] as HelmetPattern) || !isHex(parts[2]) || !isHex(parts[3]) || !isHex(parts[4])) {
+      flashShareMsg('⚠️ Code casque invalide');
+      return;
+    }
+    onUpdateHelmet({ pattern: parts[1] as HelmetPattern, primary: parts[2], secondary: parts[3], accent: parts[4] });
+    setShareInput('');
+    flashShareMsg('✓ Casque importé !');
+  };
+
+  const handleApplyLiveryCode = () => {
+    const parts = shareInput.trim().toUpperCase().split('|');
+    const validPatterns: LiveryPattern[] = ['MODERN', 'RACING_STRIPE', 'CARBON_STEALTH', 'RETRO_CHEVRON'];
+    const isHex = (s: string) => /^#[0-9A-F]{6}$/.test(s);
+    if (parts.length !== 5 || parts[0] !== 'APEX-L' || !validPatterns.includes(parts[1] as LiveryPattern) || !isHex(parts[2]) || !isHex(parts[3]) || !isHex(parts[4])) {
+      flashShareMsg('⚠️ Code livrée invalide');
+      return;
+    }
+    onUpdateLivery({ ...state.liveryConfig, pattern: parts[1] as LiveryPattern, primary: parts[2], secondary: parts[3], accent: parts[4] });
+    setShareInput('');
+    flashShareMsg('✓ Livrée importée !');
+  };
   const team = state.teams.find((t) => t.id === state.playerTeamId)!;
   const isDriverMode = state.mode === 'driver';
   const player = state.playerDriverId
@@ -675,6 +720,40 @@ export const HelmetAndTrophiesPanel: React.FC<HelmetAndTrophiesPanelProps> = ({
               </div>
             </div>
           ))}
+
+          {/* Shareable Helmet Code (PC ↔ Android) */}
+          <div className="pt-3 border-t border-slate-800 space-y-2">
+            <div className="flex items-center justify-between text-[10px] font-mono-num uppercase text-slate-400">
+              <span>Partager / Importer un Casque</span>
+              {shareMsg && <span className="text-emerald-400 font-bold">{shareMsg}</span>}
+            </div>
+            <div className="flex gap-1.5">
+              <code className="flex-1 bg-[#0B0E15] border border-slate-800 rounded-lg px-2.5 py-1.5 text-[10px] font-mono-num text-sky-300 truncate">
+                {helmetCode}
+              </code>
+              <button
+                onClick={() => handleCopyCode(helmetCode)}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0"
+              >
+                {shareMsg === '✓ Code copié !' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                Copier
+              </button>
+            </div>
+            <div className="flex gap-1.5">
+              <input
+                value={shareInput}
+                onChange={(e) => setShareInput(e.target.value)}
+                placeholder="Coller APEX-H|..."
+                className="flex-1 bg-[#0B0E15] border border-slate-700 rounded-lg px-2.5 py-1.5 text-[10px] font-mono-num text-white"
+              />
+              <button
+                onClick={handleApplyHelmetCode}
+                className="px-2.5 py-1.5 rounded-lg bg-[#E10600] hover:bg-red-600 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0"
+              >
+                <Upload className="w-3 h-3" /> Charger
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* RIGHT: CONTRACT CLAUSES + LUXURY SHOWCASE */}
@@ -847,6 +926,39 @@ export const HelmetAndTrophiesPanel: React.FC<HelmetAndTrophiesPanelProps> = ({
                     </span>
                   </button>
                 ))}
+              </div>
+            </div>
+
+            {/* Shareable Livery Code (PC ↔ Android) */}
+            <div className="pt-2 border-t border-slate-800 space-y-1.5">
+              <div className="flex items-center justify-between text-[10px] font-mono-num uppercase text-slate-400">
+                <span>Partager / Importer une Livrée</span>
+                {shareMsg && <span className="text-emerald-400 font-bold">{shareMsg}</span>}
+              </div>
+              <div className="flex gap-1.5">
+                <code className="flex-1 bg-[#0B0E15] border border-slate-800 rounded-lg px-2 py-1.5 text-[10px] font-mono-num text-sky-300 truncate">
+                  {liveryCode}
+                </code>
+                <button
+                  onClick={() => handleCopyCode(liveryCode)}
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                >
+                  <Copy className="w-3 h-3" /> Copier
+                </button>
+              </div>
+              <div className="flex gap-1.5">
+                <input
+                  value={shareInput}
+                  onChange={(e) => setShareInput(e.target.value)}
+                  placeholder="Coller APEX-L|..."
+                  className="flex-1 bg-[#0B0E15] border border-slate-700 rounded-lg px-2 py-1.5 text-[10px] font-mono-num text-white"
+                />
+                <button
+                  onClick={handleApplyLiveryCode}
+                  className="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                >
+                  <Upload className="w-3 h-3" /> Charger
+                </button>
               </div>
             </div>
           </div>

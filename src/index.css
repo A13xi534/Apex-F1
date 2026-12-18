@@ -236,3 +236,24 @@
 .animate-subtle-pulse {
   animation: subtlePulse 2.4s ease-in-out infinite;
 }
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-20px) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(230px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  animation: confettiFall 3.4s linear infinite;
+}

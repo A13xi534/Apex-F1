@@ -23,6 +23,7 @@ import {
   Palette,
   Timer,
   Trophy,
+  Upload,
   User,
   Users,
   Volume2,
@@ -186,6 +187,7 @@ interface CareerHubProps {
   onSetHobby: (hobby: DriverHobbyId) => void;
   onSetPet: (pet: DriverPetId, petName?: string) => void;
   onSetStyle: (style: DriverStyleId) => void;
+  onImportSave: (rawJson: string) => boolean;
   onExitToMenu: () => void;
 }
 
@@ -250,6 +252,7 @@ export const CareerHub: React.FC<CareerHubProps> = ({
   onSetHobby,
   onSetPet,
   onSetStyle,
+  onImportSave,
   onExitToMenu,
 }) => {
   const [activeTab, setActiveTab] = useState<HubTab>('dashboard');
@@ -396,6 +399,19 @@ export const CareerHub: React.FC<CareerHubProps> = ({
     a.download = `apex-f1-${state.mode}-${state.category}-S${state.season}-R${state.currentRound}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        onImportSave(reader.result);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   const inspectedRace =
@@ -546,6 +562,10 @@ export const CareerHub: React.FC<CareerHubProps> = ({
           >
             <Download className="w-3.5 h-3.5" /> Exporter sauvegarde JSON
           </button>
+          <label className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-sky-400 hover:text-sky-200 hover:bg-sky-500/10 cursor-pointer">
+            <Upload className="w-3.5 h-3.5" /> Importer sauvegarde JSON
+            <input type="file" accept=".json,application/json" onChange={handleImportFile} className="hidden" />
+          </label>
           <button
             onClick={onExitToMenu}
             className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
@@ -627,6 +647,10 @@ export const CareerHub: React.FC<CareerHubProps> = ({
               >
                 <Download className="w-4 h-4" /> Exporter Sauvegarde
               </button>
+              <label className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-500/35 text-sky-300 cursor-pointer">
+                <Upload className="w-4 h-4" /> Importer Sauvegarde (PC/Android)
+                <input type="file" accept=".json,application/json" onChange={handleImportFile} className="hidden" />
+              </label>
               <button
                 onClick={() => {
                   setMobileDrawerOpen(false);

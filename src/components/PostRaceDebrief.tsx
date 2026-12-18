@@ -5,6 +5,7 @@ import { formatGap, formatLapTime, TIRE_SPECS } from '../data/constants';
 import { computeRacePressGrades } from '../engine/ratingEngine';
 import { CareerState, CompletedRaceSummary } from '../types/f1';
 import { CountryFlag } from './CountryFlag';
+import { TrophyIconSVG } from './HelmetAndTrophiesPanel';
 import { RaceReplay2D } from './RaceReplay2D';
 import { RaceTelemetrySuite } from './TelemetryCharts';
 
@@ -26,6 +27,33 @@ export const PostRaceDebrief: React.FC<PostRaceDebriefProps> = ({
   const circuit = CIRCUITS.find((c) => c.id === summary.circuitId) ?? CIRCUITS[0];
 
   const podium = summary.results.slice(0, 3);
+  const poleEntry = summary.qualifying.find((q) => q.rawPosition === 1);
+  const playerWonPole = Boolean(
+    poleEntry &&
+      ((state.mode === 'driver' && poleEntry.driverId === state.playerDriverId) ||
+        (state.mode === 'manager' && poleEntry.teamId === state.playerTeamId))
+  );
+  const playerOnPodium = podium.some((res) =>
+    state.mode === 'driver'
+      ? res.driverId === state.playerDriverId
+      : res.teamId === state.playerTeamId
+  );
+  const playerWonRace = Boolean(
+    podium[0] &&
+      (state.mode === 'driver'
+        ? podium[0].driverId === state.playerDriverId
+        : podium[0].teamId === state.playerTeamId)
+  );
+  const isWorldChampion = useMemo(() => {
+    if (!state.seasonFinished) return false;
+    if (state.mode === 'driver' && state.playerDriverId) {
+      const sorted = Object.entries(state.driverStandings).sort((a, b) => b[1] - a[1]);
+      return sorted[0]?.[0] === state.playerDriverId;
+    }
+    const sorted = Object.entries(state.constructorStandings).sort((a, b) => b[1] - a[1]);
+    return sorted[0]?.[0] === state.playerTeamId;
+  }, [state.seasonFinished, state.mode, state.playerDriverId, state.playerTeamId, state.driverStandings, state.constructorStandings]);
+  const confettiPalette = ['#FACC15', '#E10600', '#38BDF8', '#10B981', '#F8FAFC', '#A855F7'];
   const flDriver = summary.fastestLapDriverId ? driverMap.get(summary.fastestLapDriverId) : null;
   const pressGrades = useMemo(
     () => computeRacePressGrades(summary, state.drivers, state.teams),
@@ -131,33 +159,127 @@ export const PostRaceDebrief: React.FC<PostRaceDebriefProps> = ({
           </div>
         )}
 
-        {/* Podium Cards */}
-        <div className="grid md:grid-cols-3 gap-4">
-          {podium.map((res, idx) => {
-            const drv = driverMap.get(res.driverId)!;
-            const tm = teamMap.get(res.teamId)!;
-            const medals = ['🥇 VAINQUEUR', '🥈 2ÈME PLACE', '🥉 3ÈME PLACE'];
-            return (
-              <div
-                key={res.driverId}
-                className="bg-[#11151E] border border-slate-800 rounded-2xl p-4 relative overflow-hidden"
-              >
-                <div
-                  className="absolute top-0 left-0 right-0 h-1"
-                  style={{ backgroundColor: tm.color }}
+        {/* Cinematic World Champion Finale Celebration */}
+        {isWorldChampion && (
+          <div className="f1-hero-gold rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+            <div className="f1-gold-stripe h-1 w-full absolute top-0 left-0 right-0" />
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              {Array.from({ length: 16 }).map((_, idx) => (
+                <span
+                  key={`wc-conf-${idx}`}
+                  className="confetti-piece absolute w-2 h-3 rounded-sm"
+                  style={{
+                    left: `${4 + idx * 6}%`,
+                    top: '-10px',
+                    backgroundColor: confettiPalette[idx % confettiPalette.length],
+                    animationDelay: `${(idx * 0.23) % 2.4}s`,
+                  }}
                 />
-                <div className="flex items-center justify-between text-xs font-mono-num mb-2">
-                  <span className="font-bold text-amber-300">{medals[idx]}</span>
-                  <span className="text-emerald-400 font-bold">+{res.points} pts</span>
+              ))}
+            </div>
+            <div className="relative flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <TrophyIconSVG type="TITLE" />
+                <div>
+                  <div className="text-[11px] font-mono-num uppercase text-amber-300 font-black tracking-widest">
+                    👑 FINALE SAISON {summary.season} • SACRE MONDIAL {summary.category}
+                  </div>
+                  <h2 className="font-display italic font-black text-2xl sm:text-3xl text-white">
+                    {state.mode === 'driver' ? `${state.managerName} — CHAMPION DU MONDE !` : `ÉCURIE CHAMPIONNE DU MONDE !`}
+                  </h2>
+                  <p className="text-xs text-amber-100/90 mt-0.5">
+                    Votre nom entre pour toujours dans le Hall of Fame & les archives officielles !
+                  </p>
                 </div>
-                <div className="font-display font-black text-xl text-white flex items-center gap-2">
-                  <CountryFlag code={drv.flag} size="sm" /> {drv.firstName} {drv.lastName}
+              </div>
+              <span className="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-mono-num font-black text-xs uppercase">
+                #1 {summary.category} {summary.season}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Cinematic Stepped Podium Ceremony + Pole Position Wheel Award */}
+        <div className="f1-card rounded-2xl p-4 sm:p-5 relative overflow-hidden space-y-4">
+          {(playerOnPodium || playerWonRace) && (
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              {Array.from({ length: 14 }).map((_, idx) => (
+                <span
+                  key={`pod-conf-${idx}`}
+                  className="confetti-piece absolute w-1.5 h-2.5 rounded-sm"
+                  style={{
+                    left: `${5 + idx * 6.8}%`,
+                    top: '-12px',
+                    backgroundColor: confettiPalette[(idx + 1) % confettiPalette.length],
+                    animationDelay: `${(idx * 0.27) % 2.8}s`,
+                  }}
+                />
+              ))}
+            </div>
+          )}
+
+          <div className="relative flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-[10px] font-mono-num uppercase text-amber-300 font-bold tracking-widest">
+                {playerWonRace ? '🍾 CÉRÉMONIE DE VICTOIRE & CHAMPAGNE !' : playerOnPodium ? '🥂 PODIUM OFFICIEL DU GRAND PRIX !' : '🏁 CÉRÉMONIE DU PODIUM'}
+              </div>
+              <h2 className="font-display italic font-black text-lg text-white">
+                Top 3 — {summary.gpName}
+              </h2>
+            </div>
+            {playerWonPole && (
+              <div className="flex items-center gap-2.5 bg-purple-950/50 border border-purple-400/50 rounded-xl px-3 py-1.5">
+                <TrophyIconSVG type="POLE" />
+                <div className="text-left">
+                  <div className="text-[9px] font-mono-num font-black text-purple-300 uppercase">
+                    TROPHÉE ROUE POLE P1
+                  </div>
+                  <div className="text-xs font-bold text-white">
+                    Pole Position Q3 Décrochée !
+                  </div>
                 </div>
-                <div className="text-xs text-slate-400">{tm.name}</div>
-                <div className="flex items-center justify-between text-xs font-mono-num mt-3 pt-2.5 border-t border-slate-800">
-                  <span className="text-slate-300">
-                    {idx === 0 ? `${circuit.laps} tours` : formatGap(res.gapToLeader)}
-                  </span>
+              </div>
+            )}
+          </div>
+
+          <div className="relative grid md:grid-cols-3 gap-3 items-end">
+            {([1, 0, 2] as const).map((rankIdx) => {
+              const res = podium[rankIdx];
+              if (!res) return null;
+              const drv = driverMap.get(res.driverId)!;
+              const tm = teamMap.get(res.teamId)!;
+              const medals = ['🥇 P1 VAINQUEUR', '🥈 P2 DEUXIÈME', '🥉 P3 TROISIÈME'];
+              const isMine =
+                state.mode === 'driver'
+                  ? res.driverId === state.playerDriverId
+                  : res.teamId === state.playerTeamId;
+              const heightClass = rankIdx === 0 ? 'md:py-5 border-amber-400/60 bg-gradient-to-b from-amber-500/15 to-[#0B0E15]' : rankIdx === 1 ? 'md:py-3.5 border-slate-400/40 bg-[#0B0E15]/95' : 'md:py-2.5 border-orange-500/35 bg-[#0B0E15]/95';
+              return (
+                <div
+                  key={res.driverId}
+                  className={`rounded-2xl p-4 border relative overflow-hidden ${heightClass} ${isMine ? 'ring-2 ring-[#E10600]/60' : ''}`}
+                >
+                  <div
+                    className="absolute top-0 left-0 right-0 h-1"
+                    style={{ backgroundColor: tm.color }}
+                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 text-[10px] font-mono-num mb-1">
+                        <span className="font-black text-amber-300">{medals[rankIdx]}</span>
+                        <span className="text-emerald-400 font-bold">+{res.points} pts</span>
+                      </div>
+                      <div className="font-display font-black text-lg text-white flex items-center gap-2 truncate">
+                        <CountryFlag code={drv.flag} size="sm" /> {drv.firstName} {drv.lastName}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate">{tm.name}</div>
+                    </div>
+                    <TrophyIconSVG type={rankIdx === 0 ? 'WIN' : 'PODIUM'} />
+                  </div>
+                  <div className="flex items-center justify-between text-xs font-mono-num mt-2.5 pt-2 border-t border-slate-800/80">
+                    <span className="text-slate-300">
+                      {rankIdx === 0 ? `${circuit.laps} tours` : formatGap(res.gapToLeader)}
+                    </span>
                   <span className="text-slate-400">
                     Grille P{res.gridPosition} ({res.positionsGained >= 0 ? `+${res.positionsGained}` : res.positionsGained})
                   </span>
@@ -165,6 +287,7 @@ export const PostRaceDebrief: React.FC<PostRaceDebriefProps> = ({
               </div>
             );
           })}
+          </div>
         </div>
 
         {/* Press GP Ratings (/10) Breakdown Card */}

@@ -286,7 +286,7 @@ test('12. IA Qualifs (Légende > Standard) & Interviews Manager à 4 réponses',
   let mgr = createNewManagerCareer({ managerName: 'Boss', teamId: 'ferrari', seasonLength: 10 });
   mgr = simulateQuickWeekend(mgr);
   assert.ok(mgr.pendingInterview, 'Interview Manager générée après le GP');
-  assert.equal(mgr.pendingInterview!.options.length, 4, 'Q1 Manager possède 4 réponses distinctes');
+  assert.ok(mgr.pendingInterview!.options.length >= 4, 'Q1 Manager possède au moins 4 réponses distinctes');
   if (mgr.pendingInterview!.followUp) {
     assert.ok(mgr.pendingInterview!.followUp.options.length >= 3, 'Q2 possède ≥ 3 réponses');
   }
