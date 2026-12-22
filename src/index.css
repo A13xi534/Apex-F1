@@ -257,3 +257,95 @@
 .confetti-piece {
   animation: confettiFall 3.4s linear infinite;
 }
+
+/* ============================================================
+   GLOBAL VISUAL POLISH v20 — broadcast depth on every panel
+   ============================================================ */
+
+/* Elevated glass panels: every legacy flat card gets depth & sheen */
+.bg-\[\#11151E\] {
+  background-image: linear-gradient(165deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 38%),
+    linear-gradient(180deg, #131824 0%, #0F131C 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 12px 30px -20px rgba(0, 0, 0, 0.9);
+}
+
+/* Inner wells: subtle recessed look */
+.bg-\[\#0B0E15\] {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.018) 0%, rgba(0, 0, 0, 0.12) 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Softer, cooler panel borders */
+.border-slate-800 {
+  border-color: rgba(51, 65, 85, 0.72);
+}
+
+/* Interactive cards lift slightly on PC hover */
+@media (hover: hover) {
+  button.bg-\[\#0B0E15\]:hover:not(:disabled),
+  button.bg-\[\#11151E\]:hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 10px 22px -14px rgba(0, 0, 0, 0.95);
+  }
+}
+
+/* Keyboard focus ring (PC accessibility) */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+label:focus-within {
+  outline: 2px solid rgba(56, 189, 248, 0.85);
+  outline-offset: 2px;
+  border-radius: 0.6rem;
+}
+
+input,
+select {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus,
+select:focus {
+  border-color: rgba(225, 6, 0, 0.7) !important;
+  box-shadow: 0 0 0 3px rgba(225, 6, 0, 0.18);
+}
+
+/* Crisp tabular numbers everywhere for telemetry feel */
+.font-mono-num {
+  letter-spacing: -0.01em;
+}
+
+/* Section headings: thin racing underline accent */
+h3.font-display.uppercase {
+  letter-spacing: 0.02em;
+}
+
+/* Staggered entrance for grids of cards inside a view */
+.animate-view-enter > * {
+  animation: viewEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-view-enter > *:nth-child(2) { animation-delay: 0.04s; }
+.animate-view-enter > *:nth-child(3) { animation-delay: 0.08s; }
+.animate-view-enter > *:nth-child(4) { animation-delay: 0.12s; }
+.animate-view-enter > *:nth-child(5) { animation-delay: 0.16s; }
+
+/* Progress bars get a glossy sheen */
+.h-1\.5.rounded-full > div,
+.h-2.rounded-full > div {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 60%);
+  background-blend-mode: overlay;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
