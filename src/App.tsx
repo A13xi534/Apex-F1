@@ -352,7 +352,8 @@ export function App() {
       isWetQuali,
       career.brokeParcFerme,
       career.playerDriverId,
-      timingBonusSec + fatigueSec + formPaceSec + mrSatBonus + streakSec
+      timingBonusSec + fatigueSec + formPaceSec + mrSatBonus + streakSec,
+      career.aiDifficulty
     );
 
     // Deduct Soft sets used across Q1/Q2/Q3 (+ teammate tow relation impact if used)
@@ -416,8 +417,15 @@ export function App() {
   };
 
   const handleRaceFinished = (summary: CompletedRaceSummary) => {
-    setCareer((prev) => (prev ? applyCompletedRaceToCareer(prev, summary) : null));
+    setCareer((prev) => {
+      if (!prev) return null;
+      const next = applyCompletedRaceToCareer(prev, summary);
+      saveCareer(next);
+      return next;
+    });
     setLiveRace(null);
+    const slotNum = (career?.saveSlotId ?? 'slot-1').slice(-1);
+    notifyAction(`💾 Sauvegarde automatique effectuée après le GP (Slot #${slotNum}) !`);
   };
 
   const handleContinueFromDebrief = () => {
@@ -735,7 +743,14 @@ export function App() {
         notifyAction('🧪 Test Jeune Pilote EL1 FIA validé !');
       }}
       onQuickSimWeekend={() => {
-        setCareer((prev) => (prev ? simulateQuickWeekend(prev) : null));
+        setCareer((prev) => {
+          if (!prev) return null;
+          const next = simulateQuickWeekend(prev);
+          saveCareer(next);
+          return next;
+        });
+        const slotNum = (career?.saveSlotId ?? 'slot-1').slice(-1);
+        notifyAction(`💾 GP simulé & sauvegarde automatique (Slot #${slotNum}) !`);
       }}
       onSetRelationship={(rel, partner) => {
         setCareer((prev) => (prev ? setDriverRelationship(prev, rel, partner) : null));

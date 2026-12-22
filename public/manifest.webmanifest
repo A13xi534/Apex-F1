@@ -1,0 +1,19 @@
+{
+  "name": "APEX F1 Simulator",
+  "short_name": "APEX F1",
+  "description": "Simulateur de carrière et de télémétrie Formule 1 (Saison 2026) — Pilote & Manager.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090B10",
+  "theme_color": "#090B10",
+  "icons": [
+    {
+      "src": "./icon-apex.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -555,6 +555,10 @@ export const CareerHub: React.FC<CareerHubProps> = ({
                 {state.chaosMode === 'CHAOS' ? '🔥 Chaos' : 'Réaliste'}
               </button>
             </div>
+            <div className="flex items-center justify-between text-emerald-400/90 pt-1 border-t border-slate-800/80">
+              <span>💾 Auto-save GP</span>
+              <span className="font-bold">Actif ✓</span>
+            </div>
           </div>
           <button
             onClick={handleExportSave}
@@ -1108,29 +1112,51 @@ export const CareerHub: React.FC<CareerHubProps> = ({
                   </div>
 
                   <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                    {(
-                      [
-                        {
-                          id: 'SIMULATOR' as const,
-                          title: '🎧 Simulateur Ingénieur',
-                          fx: '+7 Ingénieur • +5% Setup GP • -16% Énergie',
-                        },
-                        {
-                          id: 'FITNESS' as const,
-                          title: '🏋️ Stage Physique Pro',
-                          fx: '+95 XP • -0.08s/t ce GP • -18% Énergie',
-                        },
-                        {
-                          id: 'SPONSOR_DAY' as const,
-                          title: '📸 Journée Sponsors',
-                          fx: '+8 Sponsors • +5 Hype • +Cash Perso • -14% Énergie',
-                        },
-                        {
-                          id: 'REST_LUXURY' as const,
-                          title: '🏖️ Repos & Récupération',
-                          fx: '+24% à +44% Énergie (boosté par Villa/Yacht/Cryo)',
-                        },
-                      ]
+                    {(state.mode === 'manager'
+                      ? [
+                          {
+                            id: 'SIMULATOR' as const,
+                            title: '🏭 Briefing Soufflerie & CFD',
+                            fx: '+7 Ingénieur • +5% Setup GP • -16% Énergie',
+                          },
+                          {
+                            id: 'FITNESS' as const,
+                            title: '🔧 Stage Stands & Cohésion',
+                            fx: '+95 XP Équipe • -0.08s/t ce GP • -18% Énergie',
+                          },
+                          {
+                            id: 'SPONSOR_DAY' as const,
+                            title: '🥂 Déjeuner Sponsors VIP',
+                            fx: '+8 Sponsors • +5 Hype • +Cash Perso • -14% Énergie',
+                          },
+                          {
+                            id: 'REST_LUXURY' as const,
+                            title: '✈️ Repos Exécutif & Voyage',
+                            fx: '+24% à +44% Énergie (boosté par Villa/Yacht/Cryo)',
+                          },
+                        ]
+                      : [
+                          {
+                            id: 'SIMULATOR' as const,
+                            title: '🎧 Simulateur Ingénieur',
+                            fx: '+7 Ingénieur • +5% Setup GP • -16% Énergie',
+                          },
+                          {
+                            id: 'FITNESS' as const,
+                            title: '🏋️ Stage Physique Pro',
+                            fx: '+95 XP • -0.08s/t ce GP • -18% Énergie',
+                          },
+                          {
+                            id: 'SPONSOR_DAY' as const,
+                            title: '📸 Journée Sponsors',
+                            fx: '+8 Sponsors • +5 Hype • +Cash Perso • -14% Énergie',
+                          },
+                          {
+                            id: 'REST_LUXURY' as const,
+                            title: '🏖️ Repos & Récupération',
+                            fx: '+24% à +44% Énergie (boosté par Villa/Yacht/Cryo)',
+                          },
+                        ]
                     ).map((ag) => {
                       const done = state.weeklyActionsDone.includes(ag.id);
                       const disabled = done || state.weeklyActionsRemaining <= 0;
@@ -1164,6 +1190,48 @@ export const CareerHub: React.FC<CareerHubProps> = ({
                       ))}
                     </div>
                   )}
+
+                  {state.rivalry && (() => {
+                    const rivDrv = state.drivers.find((d) => d.id === state.rivalry!.rivalDriverId);
+                    if (!rivDrv) return null;
+                    const totalDuels = Math.max(1, state.rivalry.playerWins + state.rivalry.rivalWins);
+                    const myPct = Math.round((state.rivalry.playerWins / totalDuels) * 100);
+                    const diff = state.rivalry.playerWins - state.rivalry.rivalWins;
+                    const statusBadge =
+                      diff > 0
+                        ? { text: 'Avantage Net', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' }
+                        : diff < 0
+                        ? { text: 'Sous Pression !', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' }
+                        : { text: 'Duel Équilibré', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+                    return (
+                      <div className="bg-[#0B0E15]/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                          <span className="font-bold text-white flex items-center gap-1.5">
+                            ⚔️ Duel Direct vs <CountryFlag code={rivDrv.flag} size="xs" />{' '}
+                            {rivDrv.firstName} {rivDrv.lastName}
+                          </span>
+                          <span className={`px-2 py-0.5 rounded-full border font-mono-num text-[10px] font-bold ${statusBadge.cls}`}>
+                            {statusBadge.text} • Tension {state.rivalry.tension}%
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 font-mono-num text-xs">
+                          <span className="font-black text-emerald-400 w-10">
+                            {state.rivalry.playerWins}
+                          </span>
+                          <div className="flex-1 h-2 bg-rose-500/45 rounded-full overflow-hidden flex">
+                            <div
+                              className="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all"
+                              style={{ width: `${state.rivalry.playerWins + state.rivalry.rivalWins === 0 ? 50 : myPct}%` }}
+                            />
+                          </div>
+                          <span className="font-black text-rose-400 w-10 text-right">
+                            {state.rivalry.rivalWins}
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-slate-400">{state.rivalry.objectiveText}</div>
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
@@ -1911,6 +1979,73 @@ export const CareerHub: React.FC<CareerHubProps> = ({
                   )}
                 </div>
               </div>
+
+              {/* Career Profile & Season-by-Season Chart ("Palmarès") */}
+              {(() => {
+                const wins = state.trophies.filter((t) => t.type === 'WIN').length;
+                const podiums = state.trophies.filter((t) => t.type === 'PODIUM' || t.type === 'WIN').length;
+                const poles = state.trophies.filter((t) => t.type === 'POLE').length;
+                const titles = state.trophies.filter((t) => t.type === 'TITLE').length;
+                const racesCount =
+                  state.mode === 'driver' && playerDriver
+                    ? playerDriver.careerStats.races
+                    : state.completedRaces.length;
+                const podiumRate = racesCount > 0 ? Math.round((podiums / racesCount) * 100) : 0;
+                const currentSeasonPts =
+                  state.mode === 'driver' && state.playerDriverId
+                    ? state.driverStandings[state.playerDriverId] ?? 0
+                    : state.constructorStandings[state.playerTeamId] ?? 0;
+                const seasonBars = [
+                  ...state.seasonHistory.map((h) => ({
+                    label: `S${h.season}`,
+                    cat: h.category,
+                    pts: h.playerPoints,
+                  })),
+                  { label: `S${state.season}*`, cat: state.category, pts: currentSeasonPts },
+                ];
+                const maxPts = Math.max(25, ...seasonBars.map((b) => b.pts));
+                return (
+                  <div className="f1-card rounded-2xl p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-display font-bold text-base uppercase text-white flex items-center gap-2">
+                        <BarChart3 className="w-4 h-4 text-sky-400" /> Palmarès & Évolution de Carrière
+                      </h3>
+                      <span className="text-[10px] font-mono-num px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">
+                        {titles} Titre(s) • {state.trophies.length} Trophée(s)
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 font-mono-num text-center">
+                      {[
+                        ['GP', racesCount, 'text-white'],
+                        ['Victoires', wins, 'text-yellow-300'],
+                        ['Podiums', podiums, 'text-sky-300'],
+                        ['Poles', poles, 'text-purple-300'],
+                        ['Taux Pod.', `${podiumRate}%`, 'text-emerald-400'],
+                        ['Pts Saison', currentSeasonPts, 'text-amber-300'],
+                      ].map(([lbl, val, cls]) => (
+                        <div key={lbl as string} className="bg-[#0B0E15] border border-slate-800 rounded-xl p-2.5">
+                          <div className="text-[9px] uppercase text-slate-400">{lbl}</div>
+                          <div className={`text-lg font-black ${cls}`}>{val}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex items-end gap-3 h-24 pt-2 border-t border-slate-800/80">
+                      {seasonBars.map((b) => (
+                        <div key={b.label} className="flex-1 flex flex-col items-center justify-end gap-1 h-full min-w-0">
+                          <span className="text-[10px] font-mono-num font-bold text-white">{b.pts} pts</span>
+                          <div
+                            className="w-full max-w-[64px] rounded-t-lg bg-gradient-to-t from-[#E10600] to-amber-400 transition-all"
+                            style={{ height: `${Math.max(8, Math.round((b.pts / maxPts) * 100))}%` }}
+                          />
+                          <span className="text-[10px] font-mono-num text-slate-400 truncate">
+                            {b.label} ({b.cat})
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Multi-Season Hall of Fame */}
               <div className="bg-[#11151E] border border-slate-800 rounded-xl p-5">
