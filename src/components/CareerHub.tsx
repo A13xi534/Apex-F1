@@ -71,6 +71,7 @@ import {
   GridPerformanceBarChart,
   RaceTelemetrySuite,
 } from './TelemetryCharts';
+import { CarLiveryTopDownSVG, HelmetPreviewSVG } from './HelmetAndTrophiesPanel';
 import { TrackMap2D } from './TrackMap2D';
 import type { TrainingReward } from './TrainingMiniGames';
 
@@ -429,7 +430,12 @@ export const CareerHub: React.FC<CareerHubProps> = ({
     state.drivers[0].id;
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[#090B10] text-slate-100">
+    <div
+      className="min-h-screen flex flex-col md:flex-row bg-[#090B10] text-slate-100"
+      style={{
+        backgroundImage: `radial-gradient(ellipse 75% 42% at 55% -12%, ${team.color}24, transparent 68%), radial-gradient(ellipse 50% 35% at 0% 100%, ${team.color}14, transparent 65%)`,
+      }}
+    >
       {showTestingModal && (
         <Suspense fallback={null}>
           <PreSeasonTestingModal
@@ -464,22 +470,46 @@ export const CareerHub: React.FC<CareerHubProps> = ({
               </div>
             </div>
 
-            <div className="mt-3 flex items-center gap-2.5 bg-[#121722]/90 p-2.5 rounded-xl border border-slate-700/70 shadow-inner">
-              <span
-                className="w-1.5 h-9 rounded-full shrink-0 shadow-sm"
-                style={{ backgroundColor: team.color, boxShadow: `0 0 10px ${team.color}66` }}
-              />
-              <div className="min-w-0">
-                <div className="text-xs font-bold text-white truncate">
-                  {state.mode === 'driver' && playerDriver
-                    ? `${playerDriver.firstName} ${playerDriver.lastName}`
-                    : state.managerName}
-                </div>
-                <div className="text-[11px] text-slate-400 truncate">
-                  {team.shortName} • Saison {state.season}
+            <button
+              type="button"
+              onClick={() => setActiveTab('helmet_trophies')}
+              title={state.mode === 'driver' ? 'Personnaliser mon casque' : 'Personnaliser la livrée'}
+              className="mt-3 w-full text-left flex items-center justify-between gap-2 bg-[#121722]/90 hover:bg-[#171E2E] p-2.5 rounded-xl border border-slate-700/70 hover:border-slate-500/80 shadow-inner transition-all cursor-pointer"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className="w-1.5 h-9 rounded-full shrink-0 shadow-sm"
+                  style={{ backgroundColor: team.color, boxShadow: `0 0 10px ${team.color}66` }}
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white truncate">
+                    {state.mode === 'driver' && playerDriver
+                      ? `${playerDriver.firstName} ${playerDriver.lastName}`
+                      : state.managerName}
+                  </div>
+                  <div className="text-[11px] text-slate-400 truncate">
+                    {team.shortName} • S{state.season}
+                  </div>
                 </div>
               </div>
-            </div>
+              {state.mode === 'driver' ? (
+                <div className="w-12 shrink-0 flex items-center justify-end">
+                  <HelmetPreviewSVG
+                    config={state.helmetConfig}
+                    number={playerDriver?.number ?? 1}
+                    size="sm"
+                  />
+                </div>
+              ) : (
+                <div className="w-20 shrink-0 flex items-center justify-end">
+                  <CarLiveryTopDownSVG
+                    livery={state.liveryConfig}
+                    sponsorName={team.shortName}
+                    number={1}
+                  />
+                </div>
+              )}
+            </button>
           </div>
 
           <nav className="p-2.5 md:p-3 flex md:flex-col gap-1.5 md:gap-1 overflow-x-auto no-scrollbar">
@@ -1370,7 +1400,7 @@ export const CareerHub: React.FC<CareerHubProps> = ({
                     {!state.seasonFinished && (
                       <button
                         onClick={onStartWeekend}
-                        className="px-5 py-2.5 rounded-xl bg-[#E10600] hover:bg-red-600 text-white font-display font-bold uppercase tracking-wider text-xs flex items-center gap-2 cursor-pointer"
+                        className="px-5 py-2.5 rounded-xl f1-glow-btn-red text-white font-display font-bold uppercase tracking-wider text-xs flex items-center gap-2 cursor-pointer"
                       >
                         Accéder au Circuit <ChevronRight className="w-4 h-4" />
                       </button>
@@ -1393,28 +1423,46 @@ export const CareerHub: React.FC<CareerHubProps> = ({
                       </button>
                     </div>
                     <div className="space-y-1.5">
-                      {driverStandings.slice(0, 5).map((row, i) => (
-                        <div
-                          key={row.driver.id}
-                          className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs ${
-                            row.driver.id === state.playerDriverId || row.team?.id === state.playerTeamId
-                              ? 'bg-slate-800/90 border border-slate-700'
-                              : 'bg-[#0B0E15]'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono-num text-slate-500 w-4">{i + 1}</span>
-                            <span
-                              className="w-1 h-4 rounded-full"
-                              style={{ backgroundColor: row.team?.color ?? '#64748B' }}
-                            />
-                            <span className="font-semibold text-slate-100">
-                              {row.driver.firstName[0]}. {row.driver.lastName}
+                      {driverStandings.slice(0, 5).map((row, i) => {
+                        const rankCls =
+                          i === 0
+                            ? 'bg-amber-400 text-slate-950'
+                            : i === 1
+                            ? 'bg-slate-200 text-slate-950'
+                            : i === 2
+                            ? 'bg-amber-700 text-white'
+                            : 'bg-slate-800 text-slate-300';
+                        const isMineRow =
+                          row.driver.id === state.playerDriverId || row.team?.id === state.playerTeamId;
+                        return (
+                          <div
+                            key={row.driver.id}
+                            className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                              isMineRow
+                                ? 'bg-slate-800/95 border border-slate-600/80 shadow-sm'
+                                : 'bg-[#0B0E15] border border-transparent'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={`font-mono-num text-[10px] font-black w-5 h-5 rounded flex items-center justify-center shrink-0 ${rankCls}`}
+                              >
+                                {i + 1}
+                              </span>
+                              <span
+                                className="w-1 h-4 rounded-full shrink-0"
+                                style={{ backgroundColor: row.team?.color ?? '#64748B' }}
+                              />
+                              <span className="font-bold text-slate-100 truncate">
+                                {row.driver.firstName[0]}. {row.driver.lastName}
+                              </span>
+                            </div>
+                            <span className="font-mono-num text-[11px] font-black text-white px-2 py-0.5 rounded bg-slate-900/90 border border-slate-700/70 shrink-0">
+                              {row.points} <span className="text-slate-400 font-semibold text-[9px]">pts</span>
                             </span>
                           </div>
-                          <span className="font-mono-num font-bold text-white">{row.points} pts</span>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
 

@@ -349,3 +349,48 @@ h3.font-display.uppercase {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ============================================================
+   Broadcast Checkered, Rain & Scanline Utilities (v21)
+   ============================================================ */
+.f1-checkered {
+  background-image: conic-gradient(
+    rgba(255, 255, 255, 0.16) 90deg,
+    transparent 90deg 180deg,
+    rgba(255, 255, 255, 0.16) 180deg 270deg,
+    transparent 270deg
+  );
+  background-size: 16px 16px;
+}
+
+@keyframes rainFall {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: -32px 128px;
+  }
+}
+
+.f1-rain-overlay {
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0px,
+    transparent 18px,
+    rgba(125, 211, 252, 0.22) 19px,
+    transparent 20px,
+    transparent 42px
+  );
+  background-size: 128px 128px;
+  animation: rainFall 0.85s linear infinite;
+}
+
+.f1-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(255, 255, 255, 0.016) 2px,
+    rgba(255, 255, 255, 0.016) 3px
+  );
+}

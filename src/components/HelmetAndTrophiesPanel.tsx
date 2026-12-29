@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Award, Check, Copy, Crown, Palette, ShieldCheck, Sparkles, Trophy, Upload } from 'lucide-react';
 import { ACHIEVEMENTS_CATALOG } from '../data/achievementsCatalog';
 import { LIFESTYLE_ITEMS } from '../data/lifestyleCatalog';
@@ -38,15 +38,16 @@ const SPECIAL_LIVERIES: {
   { name: 'Blanc Hommage Suzuka', primary: '#F8FAFC', secondary: '#E10600', accent: '#0F172A', pattern: 'CARBON_STEALTH' },
 ];
 
-const CarLiveryTopDownSVG: React.FC<{
+export const CarLiveryTopDownSVG: React.FC<{
   livery: CarLiveryConfig;
   sponsorName: string;
   number: number;
 }> = ({ livery, sponsorName, number }) => {
+  const clipId = `carBodyClip-${useId().replace(/:/g, '')}`;
   return (
     <svg viewBox="0 0 420 155" className="w-full max-w-[410px] h-auto">
       <defs>
-        <clipPath id="carBodyClip">
+        <clipPath id={clipId}>
           <path d="M 380 77 L 330 66 L 265 62 L 220 42 L 135 42 L 95 56 L 56 64 L 56 90 L 95 98 L 135 112 L 220 112 L 265 92 L 330 88 Z" />
         </clipPath>
       </defs>
@@ -80,7 +81,7 @@ const CarLiveryTopDownSVG: React.FC<{
       <path d="M 358 32 L 392 44 L 396 77 L 392 110 L 358 122 L 352 108 L 368 77 L 352 46 Z" fill={livery.secondary} stroke={livery.accent} strokeWidth="2" />
 
       {/* Main Chassis & Sidepods */}
-      <g clipPath="url(#carBodyClip)">
+      <g clipPath={`url(#${clipId})`}>
         <rect x="45" y="35" width="345" height="85" fill={livery.primary} />
         {livery.pattern === 'MODERN' && (
           <>
@@ -179,7 +180,8 @@ export const HelmetPreviewSVG: React.FC<{
   size?: 'sm' | 'lg';
 }> = ({ config, number = 21, sponsorText, size = 'lg' }) => {
   const dim = size === 'sm' ? 'w-16 h-14' : 'w-full max-w-[340px] h-[240px]';
-  const uid = `${config.primary}-${config.pattern}`.replace(/[^a-zA-Z0-9]/g, '');
+  const reactId = useId().replace(/:/g, '');
+  const uid = `${config.primary}-${config.pattern}-${reactId}`.replace(/[^a-zA-Z0-9-]/g, '');
   return (
     <svg viewBox="0 0 280 210" className={`${dim} drop-shadow-[0_18px_32px_rgba(0,0,0,0.65)]`}>
       <defs>

@@ -184,6 +184,7 @@ export function App() {
     archetype: DriverArchetype;
     category: SeriesCategory;
     teamId: string;
+    teammateDriverId?: string;
     seasonLength: 10 | 16 | 24;
     saveSlotId: SaveSlotId;
     aiDifficulty: AiDifficulty;

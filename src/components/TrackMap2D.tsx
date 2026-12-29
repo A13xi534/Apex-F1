@@ -126,17 +126,23 @@ export const TrackMap2D: React.FC<TrackMap2DProps> = ({
         </div>
       )}
 
-      {/* Subtle rain tint overlay */}
+      {/* Subtle rain tint + animated diagonal rain streaks overlay */}
       {waterLevel >= 18 && (
-        <div
-          className="absolute inset-0 pointer-events-none rounded-xl transition-opacity duration-700"
-          style={{
-            background:
-              waterLevel >= 55
-                ? 'radial-gradient(circle at 50% 40%, rgba(59,130,246,0.18), rgba(15,23,42,0.05))'
-                : 'radial-gradient(circle at 50% 40%, rgba(16,185,129,0.12), rgba(15,23,42,0.02))',
-          }}
-        />
+        <>
+          <div
+            className="absolute inset-0 pointer-events-none rounded-xl transition-opacity duration-700"
+            style={{
+              background:
+                waterLevel >= 55
+                  ? 'radial-gradient(circle at 50% 40%, rgba(59,130,246,0.22), rgba(15,23,42,0.06))'
+                  : 'radial-gradient(circle at 50% 40%, rgba(16,185,129,0.14), rgba(15,23,42,0.03))',
+            }}
+          />
+          <div
+            className="f1-rain-overlay absolute inset-0 pointer-events-none rounded-xl"
+            style={{ opacity: waterLevel >= 55 ? 0.55 : 0.3 }}
+          />
+        </>
       )}
 
       <svg
@@ -148,24 +154,76 @@ export const TrackMap2D: React.FC<TrackMap2DProps> = ({
             <feGaussianBlur stdDeviation="4" result="blur" />
             <feComposite in="SourceGraphic" in2="blur" operator="over" />
           </filter>
+          <filter id="carGlow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          </filter>
+          <radialGradient id="nightFloodTL" cx="0%" cy="0%" r="60%">
+            <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="nightFloodBR" cx="100%" cy="100%" r="60%">
+            <stop offset="0%" stopColor="#A855F7" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#A855F7" stopOpacity="0" />
+          </radialGradient>
         </defs>
 
-        {/* Outer kerbs / shadow */}
+        {/* Night stadium floodlights ambient glow */}
+        {isNight && (
+          <>
+            <rect x="80" y="65" width="840" height="465" fill="url(#nightFloodTL)" />
+            <rect x="80" y="65" width="840" height="465" fill="url(#nightFloodBR)" />
+          </>
+        )}
+
+        {/* Outer track glow / apron shadow */}
         <path
           d={track.fullPathD}
           fill="none"
-          stroke={waterLevel >= 20 ? '#1E3A5F' : '#1E2534'}
-          strokeWidth={compact ? 22 : 24}
+          stroke={waterLevel >= 20 ? '#1E3A5F' : isNight ? '#1E293B' : '#182030'}
+          strokeWidth={compact ? 25 : 28}
           strokeLinejoin="round"
           strokeLinecap="round"
         />
 
-        {/* Asphalt base */}
+        {/* Red-and-white kerb accent ring under asphalt edge */}
         <path
           d={track.fullPathD}
           fill="none"
-          stroke="#0D1119"
+          stroke="#FFFFFF"
+          strokeOpacity={0.22}
+          strokeWidth={compact ? 20 : 22}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        <path
+          d={track.fullPathD}
+          fill="none"
+          stroke="#DC2626"
+          strokeOpacity={0.38}
+          strokeWidth={compact ? 20 : 22}
+          strokeDasharray="10 10"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+
+        {/* Main dark asphalt surface */}
+        <path
+          d={track.fullPathD}
+          fill="none"
+          stroke="#0C1018"
           strokeWidth={compact ? 14 : 16}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+
+        {/* Subtle glossy racing-line sheen */}
+        <path
+          d={track.fullPathD}
+          fill="none"
+          stroke="#FFFFFF"
+          strokeOpacity={0.07}
+          strokeWidth={compact ? 4 : 5}
           strokeLinejoin="round"
           strokeLinecap="round"
         />
@@ -233,30 +291,64 @@ export const TrackMap2D: React.FC<TrackMap2DProps> = ({
             stroke="#10B981"
             strokeWidth={compact ? 5 : 5.5}
             strokeDasharray="10 6"
-            strokeOpacity={0.85}
+            strokeOpacity={0.9}
+            filter="url(#trackGlow)"
           />
         ))}
 
-        {/* Start / Finish line */}
+        {/* Start / Finish Checkered Gantry Strip */}
         <line
           x1={sf.x - sf.nx * 16}
           y1={sf.y - sf.ny * 16}
           x2={sf.x + sf.nx * 16}
           y2={sf.y + sf.ny * 16}
+          stroke="#090B10"
+          strokeWidth={8}
+        />
+        <line
+          x1={sf.x - sf.nx * 16 - sf.ny * 2}
+          y1={sf.y - sf.ny * 16 + sf.nx * 2}
+          x2={sf.x + sf.nx * 16 - sf.ny * 2}
+          y2={sf.y + sf.ny * 16 + sf.nx * 2}
           stroke="#FFFFFF"
-          strokeWidth={4}
+          strokeWidth={3.5}
+          strokeDasharray="4 4"
+        />
+        <line
+          x1={sf.x - sf.nx * 16 + sf.ny * 2}
+          y1={sf.y - sf.ny * 16 - sf.nx * 2}
+          x2={sf.x + sf.nx * 16 + sf.ny * 2}
+          y2={sf.y + sf.ny * 16 - sf.nx * 2}
+          stroke="#FFFFFF"
+          strokeWidth={3.5}
+          strokeDasharray="4 4"
+          strokeDashoffset={4}
         />
         {!compact && (
-          <text
-            x={sf.x + sf.nx * 24}
-            y={sf.y + sf.ny * 24}
-            fill="#94A3B8"
-            fontSize="11"
-            fontWeight="700"
-            className="font-mono-num"
-          >
-            S/F
-          </text>
+          <g transform={`translate(${(sf.x + sf.nx * 28).toFixed(1)}, ${(sf.y + sf.ny * 28).toFixed(1)})`}>
+            <rect
+              x={-16}
+              y={-9}
+              width={32}
+              height={14}
+              rx={3}
+              fill="rgba(15,23,42,0.92)"
+              stroke="#FFFFFF"
+              strokeOpacity={0.5}
+              strokeWidth={1}
+            />
+            <text
+              x={0}
+              y={1.5}
+              textAnchor="middle"
+              fill="#FFFFFF"
+              fontSize="8.5"
+              fontWeight="900"
+              className="font-mono-num"
+            >
+              S/F
+            </text>
+          </g>
         )}
 
         {/* Pit Rejoin Ghost Markers (AWS Pit Window) */}
@@ -435,6 +527,7 @@ export const TrackMap2D: React.FC<TrackMap2DProps> = ({
                 fill={color}
                 stroke={isSelected ? '#FFFFFF' : '#090B10'}
                 strokeWidth={2}
+                filter={isPlayer || isSelected || isLeader ? 'url(#carGlow)' : undefined}
               />
 
               {/* Tire compound micro-dot */}

@@ -393,6 +393,7 @@ export function createNewDriverCareer(params: {
   archetype: DriverArchetype;
   category: SeriesCategory;
   teamId: string;
+  teammateDriverId?: string;
   seasonLength?: 10 | 16 | 24;
   saveSlotId?: SaveSlotId;
   aiDifficulty?: AiDifficulty;
@@ -425,10 +426,43 @@ export function createNewDriverCareer(params: {
   };
 
   const chosenTeam = teams.find((t) => t.id === params.teamId) ?? teams[0];
-  const replaced = drivers.find((d) => d.teamId === chosenTeam.id && d.seat === 2);
-  if (replaced) {
-    replaced.teamId = null;
-    replaced.seat = null;
+  const seat1 = drivers.find((d) => d.teamId === chosenTeam.id && d.seat === 1);
+  const seat2 = drivers.find((d) => d.teamId === chosenTeam.id && d.seat === 2);
+  const picked = params.teammateDriverId
+    ? drivers.find((d) => d.id === params.teammateDriverId)
+    : undefined;
+
+  let activeTeammate: Driver | undefined = seat1;
+  if (!picked || picked.id === seat1?.id) {
+    if (seat2) {
+      seat2.teamId = null;
+      seat2.seat = null;
+    }
+    activeTeammate = seat1;
+  } else if (picked.id === seat2?.id) {
+    if (seat1) {
+      seat1.teamId = null;
+      seat1.seat = null;
+    }
+    seat2.seat = 1;
+    activeTeammate = seat2;
+  } else {
+    const pickedOldTeamId = picked.teamId;
+    const pickedOldSeat = picked.seat;
+    if (pickedOldTeamId && pickedOldTeamId !== chosenTeam.id && seat1) {
+      seat1.teamId = pickedOldTeamId;
+      seat1.seat = pickedOldSeat ?? 1;
+    } else if (seat1) {
+      seat1.teamId = null;
+      seat1.seat = null;
+    }
+    if (seat2) {
+      seat2.teamId = null;
+      seat2.seat = null;
+    }
+    picked.teamId = chosenTeam.id;
+    picked.seat = 1;
+    activeTeammate = picked;
   }
 
   const playerDriver: Driver = {
@@ -476,7 +510,7 @@ export function createNewDriverCareer(params: {
     outlet: "L'Équipe Motorsport",
     tag: 'UNE',
     headline: `OFFICIEL : ${playerDriver.firstName} ${playerDriver.lastName} (#${playerDriver.number}) débute en ${category} chez ${chosenTeam.shortName} !`,
-    lead: `Présenté comme un « ${preset.label} », le jeune espoir (${playerDriver.age} ans) aura pour premier défi de se mesurer à son coéquipier dès l'ouverture à ${firstCircuit.city}.`,
+    lead: `Présenté comme un « ${preset.label} », le jeune espoir (${playerDriver.age} ans) aura pour premier défi de se mesurer à son coéquipier${activeTeammate ? ` ${activeTeammate.firstName} ${activeTeammate.lastName}` : ''} dès l'ouverture à ${firstCircuit.city}.`,
   };
 
   return {

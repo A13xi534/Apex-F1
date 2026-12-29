@@ -306,4 +306,84 @@ test('12. IA Qualifs (Légende > Standard) & Interviews Manager à 4 réponses',
   assert.ok(sumLeg / 5 < sumStd / 5, `IA Légende (${(sumLeg / 5).toFixed(2)}s) doit être plus rapide que Standard (${(sumStd / 5).toFixed(2)}s)`);
 });
 
+test('13. Choix du Coéquipier au départ (Baquet #2, Transfert grille & Agent libre)', () => {
+  const assertGridBalanced = (state: ReturnType<typeof createNewDriverCareer>, label: string) => {
+    const active = state.drivers.filter((d) => d.teamId !== null);
+    assert.equal(active.length, 22, `${label} : 22 pilotes actifs`);
+    for (const t of state.teams) {
+      const members = active.filter((d) => d.teamId === t.id);
+      assert.equal(members.length, 2, `${label} : ${t.id} doit avoir exactement 2 pilotes`);
+    }
+  };
+
+  // Case A: Keep Seat #2 teammate (Leclerc) at Ferrari -> Hamilton displaced
+  const baseInitDrivers = createInitialDrivers();
+  const ferrariSeat1 = baseInitDrivers.find((d) => d.teamId === 'ferrari' && d.seat === 1)!;
+  const ferrariSeat2 = baseInitDrivers.find((d) => d.teamId === 'ferrari' && d.seat === 2)!;
+  const sSeat2 = createNewDriverCareer({
+    firstName: 'Léo',
+    lastName: 'Valen',
+    code: 'VAL',
+    number: 27,
+    nationality: 'France',
+    flag: '🇫🇷',
+    archetype: 'BALANCED',
+    category: 'F1',
+    teamId: 'ferrari',
+    teammateDriverId: ferrariSeat2.id,
+    seasonLength: 10,
+  });
+  assertGridBalanced(sSeat2, 'Seat #2');
+  const s2Pick = sSeat2.drivers.find((d) => d.id === ferrariSeat2.id)!;
+  const s2Displaced = sSeat2.drivers.find((d) => d.id === ferrariSeat1.id)!;
+  const s2Player = sSeat2.drivers.find((d) => d.id === 'player-driver')!;
+  assert.equal(s2Pick.teamId, 'ferrari');
+  assert.equal(s2Pick.seat, 1);
+  assert.equal(s2Player.teamId, 'ferrari');
+  assert.equal(s2Player.seat, 2);
+  assert.equal(s2Displaced.teamId, null);
+
+  // Case B: Pick driver from another team (Verstappen from Red Bull) -> swap keeps Red Bull at 2 drivers
+  const otherDrv = baseInitDrivers.find((d) => d.id === 'verstappen') ?? baseInitDrivers.find((d) => d.teamId !== 'ferrari' && d.teamId !== null)!;
+  const otherTeamId = otherDrv.teamId!;
+  const sSwap = createNewDriverCareer({
+    firstName: 'Léo',
+    lastName: 'Valen',
+    code: 'VAL',
+    number: 27,
+    nationality: 'France',
+    flag: '🇫🇷',
+    archetype: 'BALANCED',
+    category: 'F1',
+    teamId: 'ferrari',
+    teammateDriverId: otherDrv.id,
+    seasonLength: 10,
+  });
+  assertGridBalanced(sSwap, 'Swap');
+  const swPick = sSwap.drivers.find((d) => d.id === otherDrv.id)!;
+  assert.equal(swPick.teamId, 'ferrari');
+  assert.equal(swPick.seat, 1);
+  assert.equal(sSwap.drivers.filter((d) => d.teamId === otherTeamId).length, 2);
+
+  // Case C: Pick a free agent
+  const freeAgent = baseInitDrivers.find((d) => d.teamId === null)!;
+  const sFree = createNewDriverCareer({
+    firstName: 'Léo',
+    lastName: 'Valen',
+    code: 'VAL',
+    number: 27,
+    nationality: 'France',
+    flag: '🇫🇷',
+    archetype: 'BALANCED',
+    category: 'F1',
+    teamId: 'ferrari',
+    teammateDriverId: freeAgent.id,
+    seasonLength: 10,
+  });
+  assertGridBalanced(sFree, 'Free Agent');
+  const faPick = sFree.drivers.find((d) => d.id === freeAgent.id)!;
+  assert.equal(faPick.teamId, 'ferrari');
+  assert.equal(faPick.seat, 1);
+});
+
 console.log(`\n✅ TOUS LES TESTS FONCTIONNELS RÉUSSIS (${passed}/${passed}) !`);

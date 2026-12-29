@@ -778,8 +778,13 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
         {/* LEFT COLUMN: 20-Car Live Timing Tower */}
         <section className="lg:col-span-4 xl:col-span-3 bg-[#11151E] border border-slate-800 rounded-xl flex flex-col overflow-hidden">
           <div className="px-3 py-2 border-b border-slate-800 flex items-center justify-between text-[11px] font-mono-num text-slate-400">
-            <span className="font-bold text-white uppercase">Live Timing Tower</span>
-            <span>FL: {race.fastestLapTime ? formatLapTime(race.fastestLapTime) : '--'}</span>
+            <span className="font-black text-white uppercase flex items-center gap-1.5 tracking-wide">
+              <span className="w-2 h-2 rounded-full bg-[#E10600] animate-pulse" />
+              LIVE TIMING
+            </span>
+            <span className="px-1.5 py-0.5 rounded bg-purple-500/20 border border-purple-400/40 text-purple-200 font-bold text-[10px]">
+              FL: {race.fastestLapTime ? formatLapTime(race.fastestLapTime) : '--'}
+            </span>
           </div>
           <div className="flex-1 overflow-y-auto divide-y divide-slate-800/50">
             {race.cars.map((car) => {
@@ -804,8 +809,18 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span
-                      className={`w-5 text-right font-bold ${
-                        car.position <= 3 ? 'text-amber-300' : car.position <= 10 ? 'text-white' : 'text-slate-400'
+                      className={`w-5 h-5 rounded text-[10px] font-black flex items-center justify-center shrink-0 ${
+                        car.dnf
+                          ? 'bg-rose-950/60 text-rose-400 text-[8px] px-0.5 w-auto'
+                          : car.position === 1
+                          ? 'bg-amber-400 text-slate-950'
+                          : car.position === 2
+                          ? 'bg-slate-200 text-slate-950'
+                          : car.position === 3
+                          ? 'bg-amber-700 text-white'
+                          : car.position <= 10
+                          ? 'bg-slate-800 text-white'
+                          : 'text-slate-400'
                       }`}
                     >
                       {car.dnf ? 'OUT' : car.position}
@@ -841,7 +856,12 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
                       </span>
                     )}
                     {isFl && !car.dnf && (
-                      <span className="w-2 h-2 rounded-full bg-purple-400 shrink-0" title="Meilleur tour" />
+                      <span
+                        className="px-1 rounded bg-purple-600/35 border border-purple-400/60 text-purple-200 text-[9px] font-black shrink-0"
+                        title="Meilleur tour"
+                      >
+                        FL
+                      </span>
                     )}
                   </div>
 
@@ -857,7 +877,7 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
                     {/* Tire Badge + Mini Wear */}
                     <div className="flex items-center gap-1 w-14">
                       <span
-                        className="w-4 h-4 rounded-full text-[9px] leading-4 text-center font-black border shrink-0"
+                        className="w-4 h-4 rounded-full text-[9px] leading-3 flex items-center justify-center font-black border-2 bg-[#090B10] shadow-sm shrink-0"
                         style={{ borderColor: tireSpec.color, color: tireSpec.color }}
                       >
                         {tireSpec.short}

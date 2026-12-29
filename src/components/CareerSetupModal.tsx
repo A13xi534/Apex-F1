@@ -48,6 +48,7 @@ interface CareerSetupModalProps {
     archetype: DriverArchetype;
     category: SeriesCategory;
     teamId: string;
+    teammateDriverId?: string;
     seasonLength: 10 | 16 | 24;
     saveSlotId: SaveSlotId;
     aiDifficulty: AiDifficulty;
@@ -115,6 +116,7 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
   const [archetype, setArchetype] = useState<DriverArchetype>('BALANCED');
   const [startCategory, setStartCategory] = useState<SeriesCategory>('F2');
   const [driverTeamId, setDriverTeamId] = useState('f2-art');
+  const [selectedTeammateId, setSelectedTeammateId] = useState<string>('');
 
   // Manager Career Form
   const [managerName, setManagerName] = useState('Alex Moreau');
@@ -138,9 +140,16 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
 
   const chosenDriverTeam =
     activeCategoryTeams.find((t) => t.id === driverTeamId) ?? activeCategoryTeams[0];
-  const chosenDriverTeammate = activeCategoryDrivers.find(
-    (d) => d.teamId === chosenDriverTeam.id && d.seat === 1
-  );
+  const chosenTeamDrivers = activeCategoryDrivers
+    .filter((d) => d.teamId === chosenDriverTeam.id)
+    .sort((a, b) => (a.seat ?? 9) - (b.seat ?? 9));
+  const otherCategoryDrivers = activeCategoryDrivers
+    .filter((d) => d.teamId !== chosenDriverTeam.id)
+    .sort((a, b) => getDriverOverall(b.stats) - getDriverOverall(a.stats));
+  const effectiveTeammate =
+    (selectedTeammateId
+      ? activeCategoryDrivers.find((d) => d.id === selectedTeammateId)
+      : null) ?? chosenTeamDrivers[0];
 
   const chosenManagerTeam = f1Teams.find((t) => t.id === managerTeamId) ?? f1Teams[1];
   const chosenManagerDrivers = f1Drivers.filter((d) => d.teamId === managerTeamId);
@@ -149,6 +158,7 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
     setStartCategory(cat);
     const list = cat === 'F1' ? f1Teams : cat === 'F2' ? f2Pool.teams : f3Pool.teams;
     setDriverTeamId(list[1]?.id ?? list[0].id);
+    setSelectedTeammateId('');
   };
 
   const occupiedSlots = (['slot-1', 'slot-2', 'slot-3'] as SaveSlotId[])
@@ -161,28 +171,66 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
       <div className="w-full max-w-4xl space-y-5">
         {/* Elevated Broadcast Hero Header */}
         <div className="f1-hero-red rounded-2xl p-4 sm:p-5 relative overflow-hidden">
-          <div className="f1-racing-stripe h-1 w-full absolute top-0 left-0 right-0" />
-          <div className="flex items-center justify-between gap-3">
-            <div>
+          <div className="f1-racing-stripe h-1 w-full absolute top-0 left-0 right-0 z-10" />
+          {/* Decorative F1 2026 side-profile silhouette + glowing speed lines */}
+          <svg
+            viewBox="0 0 640 160"
+            className="pointer-events-none absolute right-0 top-0 h-full w-auto opacity-25 sm:opacity-40 select-none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="heroSpeedRed" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#E10600" stopOpacity="0" />
+                <stop offset="65%" stopColor="#FF3B30" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.95" />
+              </linearGradient>
+              <linearGradient id="heroCarFill" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#0F172A" stopOpacity="0.1" />
+                <stop offset="50%" stopColor="#E10600" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="#F8FAFC" stopOpacity="0.5" />
+              </linearGradient>
+            </defs>
+            <line x1="40" y1="36" x2="540" y2="36" stroke="url(#heroSpeedRed)" strokeWidth="1.5" strokeDasharray="48 14" />
+            <line x1="120" y1="62" x2="620" y2="62" stroke="url(#heroSpeedRed)" strokeWidth="1" strokeOpacity="0.7" />
+            <line x1="80" y1="128" x2="610" y2="128" stroke="#38BDF8" strokeOpacity="0.35" strokeWidth="1.5" />
+            <path
+              d="M150 112 L195 104 L218 76 L246 76 L246 98 L330 88 L374 74 C398 70 426 78 446 94 L535 104 L590 110 L590 118 L512 120 L150 120 Z"
+              fill="url(#heroCarFill)"
+            />
+            <circle cx="242" cy="116" r="19" fill="#090B10" stroke="#94A3B8" strokeOpacity="0.55" strokeWidth="3" />
+            <circle cx="242" cy="116" r="8" fill="#E10600" fillOpacity="0.65" />
+            <circle cx="496" cy="116" r="18" fill="#090B10" stroke="#94A3B8" strokeOpacity="0.55" strokeWidth="3" />
+            <circle cx="496" cy="116" r="7" fill="#38BDF8" fillOpacity="0.7" />
+            <path d="M180 76 L216 74 L212 96 L184 96 Z" fill="#E10600" fillOpacity="0.45" />
+            <path d="M384 74 C404 68 424 72 440 84" fill="none" stroke="#F8FAFC" strokeOpacity="0.5" strokeWidth="2.5" />
+          </svg>
+          <div className="relative z-10 flex items-center justify-between gap-3">
+            <div className="min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono-num font-black uppercase tracking-widest f1-glow-btn-red text-white rounded">
                   ● SAISON F1 2026
                 </span>
-                <span className="hidden sm:inline text-[10px] font-mono-num text-slate-400 uppercase tracking-widest">
+                <span className="hidden sm:inline text-[10px] font-mono-num text-slate-300 uppercase tracking-widest">
                   Carrière & Télémétrie
                 </span>
               </div>
-              <h1 className="font-display italic font-black text-3xl sm:text-5xl tracking-tight text-white leading-none drop-shadow-[0_2px_18px_rgba(225,6,0,0.35)]">
+              <h1 className="font-display italic font-black text-3xl sm:text-5xl tracking-tight text-white leading-none drop-shadow-[0_2px_18px_rgba(225,6,0,0.45)]">
                 APEX <span className="text-[#FF2A1F]">F1</span>
               </h1>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-mono-num text-slate-300/90">
+                <span className="px-2 py-0.5 rounded-full bg-black/35 border border-white/10">11 Écuries 2026</span>
+                <span className="px-2 py-0.5 rounded-full bg-black/35 border border-white/10">22 Pilotes</span>
+                <span className="px-2 py-0.5 rounded-full bg-black/35 border border-white/10">5 Motoristes</span>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">Live 2D</span>
+              </div>
             </div>
 
             <button
               onClick={() => setShowOptionsDrawer((o) => !o)}
-              className={`px-3 py-2 rounded-xl border text-xs font-mono-num flex items-center gap-1.5 cursor-pointer transition-all ${
+              className={`px-3 py-2 rounded-xl border text-xs font-mono-num flex items-center gap-1.5 cursor-pointer transition-all shrink-0 ${
                 showOptionsDrawer
                   ? 'bg-slate-800 border-sky-400/60 text-white'
-                  : 'bg-[#0B0E16]/80 hover:bg-[#171D2A] border-slate-700/80 text-slate-200'
+                  : 'bg-[#0B0E16]/85 hover:bg-[#171D2A] border-slate-700/80 text-slate-200'
               }`}
             >
               <span>⚙️</span>
@@ -376,7 +424,19 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
                 className="group relative f1-card f1-card-hover hover:border-[#E10600]/80 rounded-2xl p-5 sm:p-6 cursor-pointer overflow-hidden"
               >
                 <div className="h-1 w-full absolute top-0 left-0 bg-gradient-to-r from-[#E10600] via-orange-500 to-transparent" />
-                <div className="flex items-center justify-between mb-3">
+                {/* Decorative helmet contour watermark */}
+                <svg
+                  viewBox="0 0 220 180"
+                  className="pointer-events-none absolute -right-4 -bottom-5 w-44 h-36 opacity-[0.07] group-hover:opacity-[0.14] transition-opacity"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M36 122 C22 90 36 32 108 20 C168 12 198 48 202 98 C204 130 186 148 152 152 L66 152 C48 150 40 138 36 122 Z"
+                    fill="#FF3B30"
+                  />
+                  <path d="M120 68 C156 66 186 72 198 88 C199 104 190 114 174 118 L122 114 Z" fill="#080A0F" />
+                </svg>
+                <div className="relative z-10 flex items-center justify-between mb-3">
                   <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#E10600]/25 to-rose-900/20 border border-[#E10600]/50 flex items-center justify-center text-[#FF3B30] shadow-inner">
                     <User className="w-6 h-6" />
                   </div>
@@ -422,7 +482,21 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
                 className="group relative f1-card f1-card-hover hover:border-sky-400/80 rounded-2xl p-5 sm:p-6 cursor-pointer overflow-hidden"
               >
                 <div className="h-1 w-full absolute top-0 left-0 bg-gradient-to-r from-sky-400 via-cyan-300 to-transparent" />
-                <div className="flex items-center justify-between mb-3">
+                {/* Decorative top-down F1 chassis watermark */}
+                <svg
+                  viewBox="0 0 280 130"
+                  className="pointer-events-none absolute -right-5 -bottom-2 w-52 h-24 opacity-[0.07] group-hover:opacity-[0.14] transition-opacity"
+                  aria-hidden="true"
+                >
+                  <rect x="18" y="30" width="20" height="70" rx="3" fill="#38BDF8" />
+                  <path d="M262 65 L226 54 L182 50 L150 34 L94 34 L62 46 L38 52 L38 78 L62 84 L94 96 L150 96 L182 80 L226 76 Z" fill="#38BDF8" />
+                  <rect x="52" y="18" width="32" height="16" rx="4" fill="#38BDF8" />
+                  <rect x="52" y="96" width="32" height="16" rx="4" fill="#38BDF8" />
+                  <rect x="192" y="22" width="30" height="14" rx="4" fill="#38BDF8" />
+                  <rect x="192" y="94" width="30" height="14" rx="4" fill="#38BDF8" />
+                  <ellipse cx="144" cy="65" rx="20" ry="9" fill="#080A0F" />
+                </svg>
+                <div className="relative z-10 flex items-center justify-between mb-3">
                   <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/25 to-indigo-900/20 border border-sky-400/50 flex items-center justify-center text-sky-300 shadow-inner">
                     <Briefcase className="w-6 h-6" />
                   </div>
@@ -613,7 +687,10 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
                     return (
                       <button
                         key={team.id}
-                        onClick={() => setDriverTeamId(team.id)}
+                        onClick={() => {
+                          setDriverTeamId(team.id);
+                          setSelectedTeammateId('');
+                        }}
                         className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                           active
                             ? 'bg-slate-800/90 border-white text-white'
@@ -639,16 +716,85 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
                   })}
                 </div>
 
-                {chosenDriverTeammate && (
-                  <div className="text-xs bg-[#0B0E15] rounded-xl px-3.5 py-2.5 border border-slate-800 flex items-center justify-between">
-                    <span className="text-slate-400">
-                      Coéquipier : <strong className="text-white">{chosenDriverTeammate.firstName} {chosenDriverTeammate.lastName}</strong>
+                {/* Teammate Picker: quick-select team drivers OR any grid/free-agent driver */}
+                <div className="bg-[#0B0E15] rounded-xl p-3 border border-slate-800 space-y-2.5">
+                  <div className="flex items-center justify-between text-xs gap-2">
+                    <span className="font-bold text-slate-200 uppercase text-[10px] tracking-wider font-mono-num">
+                      🤝 Choisir ton Coéquipier
                     </span>
-                    <span className="font-mono-num font-bold text-amber-400">
-                      OVR {getDriverOverall(chosenDriverTeammate.stats)}
-                    </span>
+                    {effectiveTeammate && (
+                      <span className="text-[11px] font-mono-num text-amber-400 font-bold truncate">
+                        {effectiveTeammate.firstName} {effectiveTeammate.lastName} • OVR{' '}
+                        {getDriverOverall(effectiveTeammate.stats)}
+                      </span>
+                    )}
                   </div>
-                )}
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {chosenTeamDrivers.map((drv) => {
+                      const active = effectiveTeammate?.id === drv.id;
+                      return (
+                        <button
+                          key={drv.id}
+                          type="button"
+                          onClick={() => setSelectedTeammateId(drv.id)}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer min-w-0 ${
+                            active
+                              ? 'bg-[#E10600]/15 border-[#E10600] text-white'
+                              : 'bg-[#11151E] border-slate-800 text-slate-300 hover:border-slate-600'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="font-bold text-xs truncate flex items-center gap-1.5 min-w-0">
+                              <CountryFlag code={drv.flag} size="xs" />
+                              <span className="truncate">
+                                {drv.firstName} {drv.lastName}
+                              </span>
+                            </span>
+                            <span className="font-mono-num text-[10px] font-bold text-amber-400 shrink-0">
+                              {getDriverOverall(drv.stats)}
+                            </span>
+                          </div>
+                          <div className="text-[10px] text-slate-400 mt-0.5 font-mono-num">
+                            Baquet #{drv.seat ?? 1} • {chosenDriverTeam.shortName}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <select
+                    value={
+                      effectiveTeammate && effectiveTeammate.teamId !== chosenDriverTeam.id
+                        ? effectiveTeammate.id
+                        : ''
+                    }
+                    onChange={(e) => setSelectedTeammateId(e.target.value)}
+                    className="w-full bg-[#11151E] border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#E10600]"
+                  >
+                    <option value="">
+                      Ou choisir un autre pilote de la grille / agent libre...
+                    </option>
+                    {otherCategoryDrivers.map((drv) => {
+                      const dTeam = drv.teamId
+                        ? activeCategoryTeams.find((t) => t.id === drv.teamId)?.shortName ?? 'Écurie'
+                        : 'Agent libre';
+                      return (
+                        <option key={drv.id} value={drv.id}>
+                          {drv.firstName} {drv.lastName} — {dTeam} • OVR {getDriverOverall(drv.stats)}
+                        </option>
+                      );
+                    })}
+                  </select>
+
+                  {effectiveTeammate &&
+                    effectiveTeammate.teamId &&
+                    effectiveTeammate.teamId !== chosenDriverTeam.id && (
+                      <div className="text-[10px] font-mono-num text-sky-300">
+                        🔄 Échange automatique avec l’autre écurie pour garder une grille complète
+                      </div>
+                    )}
+                </div>
 
                 {startCategory === 'F1' && (
                   <div className="flex items-center justify-between bg-[#0B0E15] border border-slate-800 rounded-xl px-3.5 py-2 text-xs">
@@ -681,6 +827,7 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
                       archetype,
                       category: startCategory,
                       teamId: chosenDriverTeam.id,
+                      teammateDriverId: effectiveTeammate?.id,
                       seasonLength,
                       saveSlotId: targetSlot,
                       aiDifficulty,
