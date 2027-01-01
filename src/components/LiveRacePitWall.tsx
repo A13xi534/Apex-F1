@@ -495,12 +495,12 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
         </div>
 
         {/* Playback Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-between sm:justify-end">
           {!race.finished ? (
             <>
               <button
                 onClick={() => setSoundOn((s) => !s)}
-                className="p-1.5 rounded-lg bg-[#141925] border border-slate-800 text-slate-300 hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg bg-[#141925] border border-slate-800 text-slate-300 hover:text-white cursor-pointer shrink-0"
                 title={soundOn ? 'Couper les sons Pit Wall' : 'Activer les sons Pit Wall'}
               >
                 {soundOn ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
@@ -508,7 +508,7 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
 
               <button
                 onClick={() => setVoiceOn((v) => !v)}
-                className={`px-2 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1 cursor-pointer transition-colors ${
+                className={`px-2 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1 cursor-pointer transition-colors shrink-0 ${
                   voiceOn
                     ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
                     : 'bg-[#141925] border-slate-800 text-slate-500 hover:text-white'
@@ -521,20 +521,21 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
 
               <button
                 onClick={() => setManualPitMode((m) => !m)}
-                className={`px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
+                className={`px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border cursor-pointer transition-colors shrink-0 ${
                   manualPitMode
                     ? 'bg-amber-500/15 border-amber-400/50 text-amber-300'
                     : 'bg-[#141925] border-slate-800 text-slate-500 hover:text-white'
                 }`}
                 title="Jouer l’arrêt aux stands au clavier en direct quand ta voiture passe aux stands"
               >
-                Pit Manuel: {manualPitMode ? 'ON' : 'OFF'}
+                <span className="sm:hidden">Pit: {manualPitMode ? 'ON' : 'OFF'}</span>
+                <span className="hidden sm:inline">Pit Manuel: {manualPitMode ? 'ON' : 'OFF'}</span>
               </button>
 
               <button
                 onClick={handleTogglePlay}
                 disabled={race.flag === 'RED'}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                className={`px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
                   race.flag === 'RED'
                     ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
                     : isPlaying
@@ -546,12 +547,12 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
                 {isPlaying ? 'Pause' : race.elapsedSimSec === 0 ? 'Départ !' : 'Reprendre'}
               </button>
 
-              <div className="flex bg-[#141925] p-0.5 rounded-lg border border-slate-800 font-mono-num text-xs">
+              <div className="flex bg-[#141925] p-0.5 rounded-lg border border-slate-800 font-mono-num text-[11px] sm:text-xs shrink-0">
                 {([1, 2, 5, 15] as const).map((sp) => (
                   <button
                     key={sp}
                     onClick={() => setSpeed(sp)}
-                    className={`px-2 py-1 rounded cursor-pointer font-bold ${
+                    className={`px-1.5 sm:px-2 py-1 rounded cursor-pointer font-bold ${
                       speed === sp ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'
                     }`}
                   >
@@ -562,19 +563,20 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
 
               <button
                 onClick={() => setAutoStrategy((a) => !a)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
+                className={`px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border cursor-pointer transition-colors shrink-0 ${
                   autoStrategy
                     ? 'bg-sky-500/20 border-sky-400 text-sky-300'
                     : 'bg-[#141925] border-slate-800 text-slate-400 hover:text-white'
                 }`}
                 title="Confier les arrêts aux stands et l'ERS au stratège IA"
               >
-                Auto-Strat: {autoStrategy ? 'ON' : 'OFF'}
+                <span className="sm:hidden">Auto: {autoStrategy ? 'ON' : 'OFF'}</span>
+                <span className="hidden sm:inline">Auto-Strat: {autoStrategy ? 'ON' : 'OFF'}</span>
               </button>
 
               <button
                 onClick={handleInstantSim}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] sm:text-xs font-semibold flex items-center gap-1 cursor-pointer shrink-0"
                 title="Simuler immédiatement jusqu'à l'arrivée (stratège IA actif)"
               >
                 <FastForward className="w-3.5 h-3.5" /> Fin

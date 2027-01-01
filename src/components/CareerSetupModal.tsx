@@ -1,19 +1,23 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   Award,
   Briefcase,
   ChevronRight,
+  Download,
   Flag,
   Gauge,
+  HelpCircle,
   Newspaper,
   Play,
   RotateCcw,
   Shield,
+  Smartphone,
   Sparkles,
   Trash2,
   User,
   Wrench,
+  X,
 } from 'lucide-react';
 import { ARCHETYPE_PRESETS, DRIVER_STAT_LABELS, getCarOverall, getDriverOverall } from '../data/constants';
 import {
@@ -80,6 +84,11 @@ const NATIONALITIES = [
   { name: 'Japon', flag: '🇯🇵' },
 ];
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 const LIVERY_SWATCHES = ['#F43F5E', '#8B5CF6', '#10B981', '#F59E0B', '#06B6D4', '#EC4899', '#84CC16', '#E10600'];
 
 export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
@@ -92,7 +101,45 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
   const [selectedMode, setSelectedMode] = useState<CareerMode | null>(null);
   const [wizardStep, setWizardStep] = useState<1 | 2>(1);
   const [showOptionsDrawer, setShowOptionsDrawer] = useState(false);
+  const [showInstallModal, setShowInstallModal] = useState(false);
+  const [showGuideModal, setShowGuideModal] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installDoneMsg, setInstallDoneMsg] = useState<string | null>(null);
+  const [isStandalone, setIsStandalone] = useState(false);
   const [showAllSlots, setShowAllSlots] = useState(false);
+
+  useEffect(() => {
+    const checkStandalone = () =>
+      window.matchMedia('(display-mode: standalone)').matches ||
+      Boolean((window.navigator as { standalone?: boolean }).standalone);
+    setIsStandalone(checkStandalone());
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => {
+      setIsStandalone(true);
+      setDeferredPrompt(null);
+      setInstallDoneMsg('Application installée avec succès !');
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, []);
+
+  const handleNativeInstall = async () => {
+    if (!deferredPrompt) return;
+    await deferredPrompt.prompt();
+    const res = await deferredPrompt.userChoice;
+    if (res.outcome === 'accepted') {
+      setInstallDoneMsg('Installation lancée ! Retrouvez APEX F1 sur votre écran.');
+      setDeferredPrompt(null);
+    }
+  };
   const [targetSlot, setTargetSlot] = useState<SaveSlotId>(() => {
     if (!saveSlots['slot-1']) return 'slot-1';
     if (!saveSlots['slot-2']) return 'slot-2';
@@ -204,7 +251,7 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
             <path d="M180 76 L216 74 L212 96 L184 96 Z" fill="#E10600" fillOpacity="0.45" />
             <path d="M384 74 C404 68 424 72 440 84" fill="none" stroke="#F8FAFC" strokeOpacity="0.5" strokeWidth="2.5" />
           </svg>
-          <div className="relative z-10 flex items-center justify-between gap-3">
+          <div className="relative z-10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono-num font-black uppercase tracking-widest f1-glow-btn-red text-white rounded">
@@ -225,20 +272,40 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
               </div>
             </div>
 
-            <button
-              onClick={() => setShowOptionsDrawer((o) => !o)}
-              className={`px-3 py-2 rounded-xl border text-xs font-mono-num flex items-center gap-1.5 cursor-pointer transition-all shrink-0 ${
-                showOptionsDrawer
-                  ? 'bg-slate-800 border-sky-400/60 text-white'
-                  : 'bg-[#0B0E16]/85 hover:bg-[#171D2A] border-slate-700/80 text-slate-200'
-              }`}
-            >
-              <span>⚙️</span>
-              <span>Options</span>
-              <span className="hidden sm:inline text-slate-400">
-                ({aiDifficulty === 'STANDARD' ? 'Std' : aiDifficulty === 'PRO' ? 'Pro' : 'Lég.'} • S{targetSlot.slice(-1)})
-              </span>
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                onClick={() => setShowInstallModal(true)}
+                className="px-2.5 py-2 rounded-xl border text-xs font-mono-num flex items-center gap-1.5 cursor-pointer transition-all bg-emerald-600/20 hover:bg-emerald-500/30 border-emerald-400/50 text-emerald-200 font-bold"
+                title="Installer APEX F1 (Web/PWA ou APK Android)"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Installer</span>
+              </button>
+
+              <button
+                onClick={() => setShowGuideModal(true)}
+                className="p-2 rounded-xl border text-xs font-mono-num flex items-center justify-center cursor-pointer transition-all bg-[#0B0E16]/85 hover:bg-[#171D2A] border-slate-700/80 text-sky-300"
+                title="Guide rapide & raccourcis clavier"
+                aria-label="Guide rapide"
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
+
+              <button
+                onClick={() => setShowOptionsDrawer((o) => !o)}
+                className={`px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-mono-num flex items-center gap-1.5 cursor-pointer transition-all shrink-0 ${
+                  showOptionsDrawer
+                    ? 'bg-slate-800 border-sky-400/60 text-white'
+                    : 'bg-[#0B0E16]/85 hover:bg-[#171D2A] border-slate-700/80 text-slate-200'
+                }`}
+              >
+                <span>⚙️</span>
+                <span className="hidden xs:inline sm:inline">Options</span>
+                <span className="hidden md:inline text-slate-400">
+                  ({aiDifficulty === 'STANDARD' ? 'Std' : aiDifficulty === 'PRO' ? 'Pro' : 'Lég.'} • S{targetSlot.slice(-1)})
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1283,6 +1350,182 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
           </div>
         )}
       </div>
+
+      {/* Modal: Installer l'application (PWA + APK Android) */}
+      {showInstallModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3.5"
+          onClick={() => setShowInstallModal(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-[#11151E] border border-emerald-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xl animate-modal-pop max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+                  <Smartphone className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-display italic font-black text-lg text-white leading-tight">
+                    Installer APEX F1
+                  </h3>
+                  <div className="text-[11px] font-mono-num text-emerald-300">
+                    Version 1.4.0 • Web/PWA & Android APK
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowInstallModal(false)}
+                className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                aria-label="Fermer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {isStandalone ? (
+              <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/40 p-3 text-xs text-emerald-200 font-semibold">
+                ✅ Application déjà installée et lancée en mode autonome !
+              </div>
+            ) : deferredPrompt ? (
+              <button
+                onClick={handleNativeInstall}
+                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-black uppercase tracking-wider text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-950/60"
+              >
+                <Download className="w-4 h-4" /> Installer en 1 clic (PWA)
+              </button>
+            ) : null}
+
+            {installDoneMsg && (
+              <div className="rounded-xl bg-sky-500/15 border border-sky-400/40 p-2.5 text-xs text-sky-200">
+                {installDoneMsg}
+              </div>
+            )}
+
+            <div className="space-y-3 text-xs text-slate-300">
+              <div className="bg-[#090B10] border border-slate-800 rounded-xl p-3 space-y-1.5">
+                <div className="font-bold text-white flex items-center gap-1.5">
+                  <span>🌐</span> Application Web (PWA) — PC, Android & iPhone
+                </div>
+                <ul className="space-y-1 text-[11px] text-slate-400 list-disc pl-4">
+                  <li>
+                    <strong className="text-slate-200">Android (Chrome) :</strong> menu <span className="font-mono-num text-white">⋮</span> → <em>Installer l&apos;application</em> ou <em>Ajouter à l&apos;écran d&apos;accueil</em>.
+                  </li>
+                  <li>
+                    <strong className="text-slate-200">PC (Chrome / Edge) :</strong> icône <span className="font-mono-num text-white">⊕</span> à droite de la barre d&apos;adresse → <em>Installer</em>.
+                  </li>
+                  <li>
+                    <strong className="text-slate-200">iPhone / iPad (Safari) :</strong> bouton <em>Partager</em> → <em>Sur l&apos;écran d&apos;accueil</em>.
+                  </li>
+                </ul>
+              </div>
+
+              <div className="bg-[#090B10] border border-slate-800 rounded-xl p-3 space-y-2">
+                <div className="font-bold text-white flex items-center gap-1.5">
+                  <span>🤖</span> APK Android Signé (v1.4.0 Release)
+                </div>
+                <div className="rounded-lg bg-amber-500/15 border border-amber-400/40 p-2 text-[11px] text-amber-200 leading-relaxed">
+                  <strong>Important (une seule fois) :</strong> si vous aviez une ancienne version (debug) installée, <strong>désinstallez-la d&apos;abord</strong> avant d&apos;installer la v1.4.0. Toutes les mises à jour suivantes (v1.4.1+) s&apos;installeront directement par-dessus.
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  Téléchargez <code className="text-slate-200">apex-f1-sim-2026.apk</code> depuis les Releases GitHub, autorisez <em>Sources inconnues</em> si Android le demande, puis ouvrez le fichier.
+                </p>
+                <a
+                  href="https://github.com/A13xi534/Apex-F1/releases"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E10600] hover:bg-red-600 text-white font-bold text-[11px]"
+                >
+                  <Download className="w-3.5 h-3.5" /> Ouvrir les Releases GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Guide Rapide & Raccourcis */}
+      {showGuideModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3.5"
+          onClick={() => setShowGuideModal(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-[#11151E] border border-sky-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xl animate-modal-pop max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-300">
+                  <HelpCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-display italic font-black text-lg text-white leading-tight">
+                    Guide Rapide APEX F1
+                  </h3>
+                  <div className="text-[11px] font-mono-num text-sky-300">
+                    Raccourcis PC, Contrôles Mobile & Sauvegardes
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowGuideModal(false)}
+                className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                aria-label="Fermer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs text-slate-300">
+              <div className="bg-[#090B10] border border-slate-800 rounded-xl p-3 space-y-2">
+                <div className="font-bold text-white">⌨️ Raccourcis Clavier (PC)</div>
+                <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                  <div className="flex items-center justify-between bg-[#11151E] px-2 py-1.5 rounded border border-slate-800">
+                    <span className="text-slate-400">Play / Pause GP</span>
+                    <kbd className="font-mono-num font-bold text-sky-300">Espace</kbd>
+                  </div>
+                  <div className="flex items-center justify-between bg-[#11151E] px-2 py-1.5 rounded border border-slate-800">
+                    <span className="text-slate-400">Vitesse course</span>
+                    <kbd className="font-mono-num font-bold text-sky-300">1 / 2 / 3</kbd>
+                  </div>
+                  <div className="flex items-center justify-between bg-[#11151E] px-2 py-1.5 rounded border border-slate-800">
+                    <span className="text-slate-400">Fermer menu</span>
+                    <kbd className="font-mono-num font-bold text-sky-300">Échap</kbd>
+                  </div>
+                  <div className="flex items-center justify-between bg-[#11151E] px-2 py-1.5 rounded border border-slate-800">
+                    <span className="text-slate-400">Aller au GP</span>
+                    <kbd className="font-mono-num font-bold text-sky-300">Alt + G</kbd>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-[#090B10] border border-slate-800 rounded-xl p-3 space-y-1.5">
+                <div className="font-bold text-white">📱 Contrôles Android / Tactile</div>
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  Boutons agrandis en course (<span className="text-slate-200">Pit</span>, <span className="text-slate-200">Auto</span>, vitesses <span className="text-slate-200">1x–15x</span>) sans débordement latéral. Mini-jeux entièrement adaptés à l&apos;écran mobile avec boutons tactiles dédiés.
+                </p>
+              </div>
+
+              <div className="bg-[#090B10] border border-slate-800 rounded-xl p-3 space-y-1.5">
+                <div className="font-bold text-white">🏎️ Pilote vs 💼 Manager</div>
+                <ul className="space-y-1 text-[11px] text-slate-400 list-disc pl-4">
+                  <li><strong className="text-red-300">Pilote :</strong> réglage setup avec votre ingénieur, mini-jeux de pilotage, Studio Casque, choix du coéquipier et vie personnelle complète.</li>
+                  <li><strong className="text-sky-300">Manager :</strong> tactiques indépendantes pour vos 2 pilotes (#1/#2), Studio Livrée, moteur, recrutement et Vie Manager & VIP.</li>
+                </ul>
+              </div>
+
+              <div className="bg-[#090B10] border border-slate-800 rounded-xl p-3 space-y-1.5">
+                <div className="font-bold text-white">💾 Sauvegarde Auto & Transfert PC ↔ Android</div>
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  Votre carrière est sauvegardée automatiquement après chaque Grand Prix. Dans la barre latérale du Hub, utilisez <strong className="text-slate-200">Exporter JSON</strong> et <strong className="text-slate-200">Importer JSON</strong> pour transférer votre progression entre votre PC et votre téléphone.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

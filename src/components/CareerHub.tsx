@@ -71,7 +71,7 @@ import {
   GridPerformanceBarChart,
   RaceTelemetrySuite,
 } from './TelemetryCharts';
-import { CarLiveryTopDownSVG, HelmetPreviewSVG } from './HelmetAndTrophiesPanel';
+import { CarLiveryTopDownSVG, HelmetPreviewSVG } from './F1Visuals';
 import { TrackMap2D } from './TrackMap2D';
 import type { TrainingReward } from './TrainingMiniGames';
 

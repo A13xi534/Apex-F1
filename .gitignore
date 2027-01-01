@@ -24,6 +24,7 @@ android/capacitor-cordova-android-plugins/
 *.apk
 *.aab
 *.jks
+!android/app/apex-sideload.jks
 *.keystore
 
 # Logs & OS junk

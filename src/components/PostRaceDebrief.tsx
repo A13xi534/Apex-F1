@@ -5,7 +5,7 @@ import { formatGap, formatLapTime, TIRE_SPECS } from '../data/constants';
 import { computeRacePressGrades } from '../engine/ratingEngine';
 import { CareerState, CompletedRaceSummary } from '../types/f1';
 import { CountryFlag } from './CountryFlag';
-import { TrophyIconSVG } from './HelmetAndTrophiesPanel';
+import { TrophyIconSVG } from './F1Visuals';
 import { RaceReplay2D } from './RaceReplay2D';
 import { RaceTelemetrySuite } from './TelemetryCharts';
 
