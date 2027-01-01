@@ -1371,7 +1371,7 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
                     Installer APEX F1
                   </h3>
                   <div className="text-[11px] font-mono-num text-emerald-300">
-                    Version 1.4.0 • Web/PWA & Android APK
+                    Version 1.5.0 • Web/PWA & Android APK
                   </div>
                 </div>
               </div>
@@ -1423,13 +1423,18 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
 
               <div className="bg-[#090B10] border border-slate-800 rounded-xl p-3 space-y-2">
                 <div className="font-bold text-white flex items-center gap-1.5">
-                  <span>🤖</span> APK Android Signé (v1.4.0 Release)
+                  <span>🤖</span> APK Android Signé (v1.5.0 Release)
                 </div>
-                <div className="rounded-lg bg-amber-500/15 border border-amber-400/40 p-2 text-[11px] text-amber-200 leading-relaxed">
-                  <strong>Important (une seule fois) :</strong> si vous aviez une ancienne version (debug) installée, <strong>désinstallez-la d&apos;abord</strong> avant d&apos;installer la v1.4.0. Toutes les mises à jour suivantes (v1.4.1+) s&apos;installeront directement par-dessus.
+                <div className="rounded-lg bg-amber-500/15 border border-amber-400/40 p-2 text-[11px] text-amber-200 leading-relaxed space-y-1">
+                  <div>
+                    <strong>Nouvel identifiant propre (<code className="text-amber-100">com.apexf1.sim2026</code>)</strong> et certificat antidaté 2024 : s&apos;installe sans conflit même si une ancienne version existait.
+                  </div>
+                  <div>
+                    Si Samsung affiche <em>Bloqueur automatique</em> ou Google <em>Play Protect</em>, touchez <strong>Plus de détails → Installer quand même</strong> (ou désactivez temporairement <em>Bloqueur automatique</em> dans Paramètres → Sécurité et confidentialité).
+                  </div>
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  Téléchargez <code className="text-slate-200">apex-f1-sim-2026.apk</code> depuis les Releases GitHub, autorisez <em>Sources inconnues</em> si Android le demande, puis ouvrez le fichier.
+                  Téléchargez <code className="text-slate-200">apex-f1-sim-v1.5.0.apk</code> depuis les Releases GitHub, autorisez <em>Sources inconnues</em> si Android le demande, puis ouvrez le fichier.
                 </p>
                 <a
                   href="https://github.com/A13xi534/Apex-F1/releases"

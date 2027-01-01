@@ -4,11 +4,11 @@ android {
     namespace "com.apexf1.simulator"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.apexf1.simulator"
+        applicationId "com.apexf1.sim2026"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode project.hasProperty('versionCode') ? project.property('versionCode').toInteger() : 4
-        versionName project.hasProperty('versionName') ? project.property('versionName') : "1.4.0"
+        versionCode project.hasProperty('versionCode') ? project.property('versionCode').toInteger() : 5
+        versionName project.hasProperty('versionName') ? project.property('versionName') : "1.5.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -35,6 +35,11 @@ android {
             signingConfig signingConfigs.sideload
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/*.version', 'META-INF/proguard/**']
         }
     }
 }
