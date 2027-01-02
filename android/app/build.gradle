@@ -4,11 +4,11 @@ android {
     namespace "com.apexf1.simulator"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.apexf1.sim2026"
+        applicationId "com.apexf1.simulator"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode project.hasProperty('versionCode') ? project.property('versionCode').toInteger() : 5
-        versionName project.hasProperty('versionName') ? project.property('versionName') : "1.5.0"
+        versionCode project.hasProperty('versionCode') ? project.property('versionCode').toInteger() : 7
+        versionName project.hasProperty('versionName') ? project.property('versionName') : "1.5.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

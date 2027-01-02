@@ -56,27 +56,21 @@ jobs:
 
       - name: Rename and Verify APK
         run: |
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            APK_NAME="apex-f1-sim-${GITHUB_REF_NAME}.apk"
-          else
-            APK_NAME="apex-f1-sim-2026.apk"
-          fi
-          echo "APK_NAME=${APK_NAME}" >> "$GITHUB_ENV"
-          cp android/app/build/outputs/apk/release/app-release.apk "${APK_NAME}"
-          "${ANDROID_HOME}/build-tools/34.0.0/zipalign" -c -p -v 4 "${APK_NAME}" | tail -n 10
-          "${ANDROID_HOME}/build-tools/34.0.0/apksigner" verify --min-sdk-version 22 --verbose --print-certs "${APK_NAME}"
-          "${ANDROID_HOME}/build-tools/34.0.0/aapt2" dump badging "${APK_NAME}" | head -n 5
+          cp android/app/build/outputs/apk/release/app-release.apk apex-f1-sim-2026.apk
+          "${ANDROID_HOME}/build-tools/34.0.0/zipalign" -c -p -v 4 apex-f1-sim-2026.apk | tail -n 10
+          "${ANDROID_HOME}/build-tools/34.0.0/apksigner" verify --min-sdk-version 22 --verbose --print-certs apex-f1-sim-2026.apk
+          "${ANDROID_HOME}/build-tools/34.0.0/aapt2" dump badging apex-f1-sim-2026.apk | head -n 5
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: apex-f1-sim-2026-apk
-          path: ${{ env.APK_NAME }}
+          path: apex-f1-sim-2026.apk
           retention-days: 30
 
       - name: Attach APK to GitHub Release (on v* tag)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ env.APK_NAME }}
+          files: apex-f1-sim-2026.apk
           generate_release_notes: true

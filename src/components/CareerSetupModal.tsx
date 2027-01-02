@@ -253,17 +253,26 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
           </svg>
           <div className="relative z-10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono-num font-black uppercase tracking-widest f1-glow-btn-red text-white rounded">
-                  ● SAISON F1 2026
-                </span>
-                <span className="hidden sm:inline text-[10px] font-mono-num text-slate-300 uppercase tracking-widest">
-                  Carrière & Télémétrie
-                </span>
+              <div className="flex items-center gap-2.5 sm:gap-3">
+                <img
+                  src="./icon-192.png"
+                  alt="APEX F1"
+                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border border-white/15 shadow-lg shadow-red-950/60 shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono-num font-black uppercase tracking-widest f1-glow-btn-red text-white rounded">
+                      ● SAISON F1 2026
+                    </span>
+                    <span className="hidden sm:inline text-[10px] font-mono-num text-slate-300 uppercase tracking-widest">
+                      Carrière & Télémétrie
+                    </span>
+                  </div>
+                  <h1 className="font-display italic font-black text-3xl sm:text-5xl tracking-tight text-white leading-none drop-shadow-[0_2px_18px_rgba(225,6,0,0.45)]">
+                    APEX <span className="text-[#FF2A1F]">F1</span>
+                  </h1>
+                </div>
               </div>
-              <h1 className="font-display italic font-black text-3xl sm:text-5xl tracking-tight text-white leading-none drop-shadow-[0_2px_18px_rgba(225,6,0,0.45)]">
-                APEX <span className="text-[#FF2A1F]">F1</span>
-              </h1>
               <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-mono-num text-slate-300/90">
                 <span className="px-2 py-0.5 rounded-full bg-black/35 border border-white/10">11 Écuries 2026</span>
                 <span className="px-2 py-0.5 rounded-full bg-black/35 border border-white/10">22 Pilotes</span>
@@ -1371,7 +1380,7 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
                     Installer APEX F1
                   </h3>
                   <div className="text-[11px] font-mono-num text-emerald-300">
-                    Version 1.5.0 • Web/PWA & Android APK
+                    Version 1.5.2 • Web/PWA & Android APK
                   </div>
                 </div>
               </div>
@@ -1423,18 +1432,18 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
 
               <div className="bg-[#090B10] border border-slate-800 rounded-xl p-3 space-y-2">
                 <div className="font-bold text-white flex items-center gap-1.5">
-                  <span>🤖</span> APK Android Signé (v1.5.0 Release)
+                  <span>🤖</span> APK Android Signé (v1.5.2 Release)
                 </div>
                 <div className="rounded-lg bg-amber-500/15 border border-amber-400/40 p-2 text-[11px] text-amber-200 leading-relaxed space-y-1">
                   <div>
-                    <strong>Nouvel identifiant propre (<code className="text-amber-100">com.apexf1.sim2026</code>)</strong> et certificat antidaté 2024 : s&apos;installe sans conflit même si une ancienne version existait.
+                    <strong>Identifiant unique (<code className="text-amber-100">com.apexf1.simulator</code>)</strong> + clé Release permanente (2024–2053) : toutes les futures mises à jour s&apos;installent directement par-dessus.
                   </div>
                   <div>
-                    Si Samsung affiche <em>Bloqueur automatique</em> ou Google <em>Play Protect</em>, touchez <strong>Plus de détails → Installer quand même</strong> (ou désactivez temporairement <em>Bloqueur automatique</em> dans Paramètres → Sécurité et confidentialité).
+                    Si vous venez d&apos;une ancienne version <em>debug</em> (avant v1.5.2), exportez votre sauvegarde JSON depuis le Hub, désinstallez l&apos;ancienne appli (sans cocher <em>Conserver les données</em>), puis installez <code className="text-amber-100">apex-f1-sim-2026.apk</code>. Si Samsung (<em>Bloqueur auto</em>) ou <em>Play Protect</em> avertit, touchez <strong>Plus de détails → Installer quand même</strong>.
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  Téléchargez <code className="text-slate-200">apex-f1-sim-v1.5.0.apk</code> depuis les Releases GitHub, autorisez <em>Sources inconnues</em> si Android le demande, puis ouvrez le fichier.
+                  Téléchargez <code className="text-slate-200">apex-f1-sim-2026.apk</code> depuis les Releases GitHub, autorisez <em>Sources inconnues</em> si Android le demande, puis ouvrez le fichier.
                 </p>
                 <a
                   href="https://github.com/A13xi534/Apex-F1/releases"

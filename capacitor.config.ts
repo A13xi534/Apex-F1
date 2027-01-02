@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.apexf1.sim2026',
+  appId: 'com.apexf1.simulator',
   appName: 'APEX F1 Simulator',
   webDir: 'dist',
   server: {

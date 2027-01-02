@@ -1,18 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#141926"/>
-      <stop offset="100%" stop-color="#080A0F"/>
+    <radialGradient id="glowRed" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#E10600" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#090B10" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wingRed" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#B91C1C"/>
+      <stop offset="55%" stop-color="#E10600"/>
+      <stop offset="100%" stop-color="#FF3B30"/>
     </linearGradient>
-    <linearGradient id="stripe" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#E10600"/>
-      <stop offset="60%" stop-color="#FF3B30"/>
-      <stop offset="100%" stop-color="#38BDF8"/>
+    <linearGradient id="wingSilver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="cyanSlash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#0284C7"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
-  <rect x="44" y="44" width="424" height="424" rx="84" fill="none" stroke="url(#stripe)" stroke-width="10"/>
-  <rect x="92" y="138" width="328" height="16" rx="8" fill="url(#stripe)"/>
-  <text x="256" y="292" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-style="italic" font-weight="900" font-size="136" fill="#FFFFFF">APEX</text>
-  <text x="256" y="388" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-style="italic" font-weight="900" font-size="88" fill="#FF2A1F">F1</text>
+  <rect width="512" height="512" rx="108" fill="#090B10"/>
+  <rect width="512" height="512" rx="108" fill="url(#glowRed)"/>
+  <!-- Outer subtle brushed metallic chevron A (Red Left Flank) -->
+  <polygon points="108,368 242,118 292,118 206,278 260,278 182,368" fill="url(#wingRed)"/>
+  <!-- Inner sharp titanium silver aerodynamic apex blade -->
+  <polygon points="200,368 296,174 374,368 320,368 292,294 246,368" fill="url(#wingSilver)"/>
+  <!-- Sleek electric cyan telemetry accent slash -->
+  <polygon points="310,152 338,152 408,314 382,314" fill="url(#cyanSlash)"/>
+  <!-- Nosecone center apex crossbar -->
+  <polygon points="222,294 316,294 306,318 210,318" fill="#090B10" fill-opacity="0.85"/>
+  <polygon points="226,300 310,300 304,312 218,312" fill="#E10600"/>
 </svg>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apex-f1-v23';
+const CACHE_NAME = 'apex-f1-v25';
 const SHELL_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-apex.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

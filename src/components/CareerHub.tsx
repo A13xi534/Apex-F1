@@ -451,8 +451,15 @@ export const CareerHub: React.FC<CareerHubProps> = ({
           <div className="p-4 border-b border-slate-800/70 relative overflow-hidden">
             <div className="h-0.5 w-full absolute top-0 left-0" style={{ backgroundColor: team.color }} />
             <div className="flex items-center justify-between gap-2">
-              <div className="font-display italic font-black text-2xl tracking-tight text-white">
-                APEX <span className="text-[#FF2A1F]">F1</span>
+              <div className="flex items-center gap-2 font-display italic font-black text-2xl tracking-tight text-white">
+                <img
+                  src="./icon-192.png"
+                  alt="APEX F1"
+                  className="w-7 h-7 rounded-lg border border-white/15 shrink-0"
+                />
+                <span>
+                  APEX <span className="text-[#FF2A1F]">F1</span>
+                </span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span
