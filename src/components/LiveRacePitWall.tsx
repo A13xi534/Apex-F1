@@ -95,6 +95,7 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
   const [startDone, setStartDone] = useState(false);
   const [redFlagCompounds, setRedFlagCompounds] = useState<Record<string, TireCompound>>({});
   const [centerView, setCenterView] = useState<'track' | 'cockpit' | 'telemetry'>('track');
+  const [mobilePitTab, setMobilePitTab] = useState<'DRIVE' | 'TIMING' | 'RADAR'>('DRIVE');
   const [managerCarFilter, setManagerCarFilter] = useState<'ALL' | 'CAR1' | 'CAR2'>('ALL');
   const [selectedDriverId, setSelectedDriverId] = useState<string | null>(
     initialRaceState.playerDriverId ??
@@ -775,10 +776,69 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
         </div>
       )}
 
+      {/* Mobile Pit Wall Quick Strip & 3-Tab Switcher (< lg only) */}
+      <div className="lg:hidden px-3 pt-2.5 max-w-[1600px] w-full mx-auto space-y-2">
+        <div className="flex flex-wrap gap-1.5">
+          {controlledCars.map((car) => {
+            const drv = driversMap.get(car.driverId)!;
+            const ts = TIRE_SPECS[car.compound];
+            return (
+              <div
+                key={`mob-pill-${car.driverId}`}
+                className="flex-1 min-w-[155px] bg-[#11151E] border border-slate-800 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px] font-mono-num"
+              >
+                <span className="flex items-center gap-1.5 font-black text-white">
+                  <span className="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">
+                    {car.dnf ? 'DNF' : `P${car.position}`}
+                  </span>
+                  <span>{drv.code}</span>
+                </span>
+                <span className="flex items-center gap-2 text-[10px]">
+                  <span style={{ color: ts.color }} className="font-black">
+                    {ts.short} {Math.round(car.tireLife)}%
+                  </span>
+                  <span className="text-emerald-400 font-bold">ERS {Math.round(car.ersPct)}%</span>
+                  <span className="text-slate-400">
+                    {car.position === 1 ? 'LDR' : `+${car.gapToLeader.toFixed(1)}s`}
+                  </span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-3 gap-1 bg-[#11151E] border border-slate-800 rounded-xl p-1 text-[11px] font-bold">
+          <button
+            onClick={() => setMobilePitTab('DRIVE')}
+            className={`py-2 px-1 rounded-lg cursor-pointer truncate ${
+              mobilePitTab === 'DRIVE' ? 'bg-[#E10600] text-white' : 'text-slate-400'
+            }`}
+          >
+            🗺️ Piste & Cmd
+          </button>
+          <button
+            onClick={() => setMobilePitTab('TIMING')}
+            className={`py-2 px-1 rounded-lg cursor-pointer truncate ${
+              mobilePitTab === 'TIMING' ? 'bg-sky-500 text-slate-950' : 'text-slate-400'
+            }`}
+          >
+            ⏱️ Grille ({race.cars.length})
+          </button>
+          <button
+            onClick={() => setMobilePitTab('RADAR')}
+            className={`py-2 px-1 rounded-lg cursor-pointer truncate ${
+              mobilePitTab === 'RADAR' ? 'bg-amber-400 text-slate-950' : 'text-slate-400'
+            }`}
+          >
+            🌧️ Météo & Radio
+          </button>
+        </div>
+      </div>
+
       {/* Main Pit Wall 3-Column Grid */}
-      <div className="flex-1 grid lg:grid-cols-12 gap-3 p-3 max-w-[1600px] w-full mx-auto">
+      <div className="flex-1 grid lg:grid-cols-12 gap-3 p-3 max-w-[1600px] w-full mx-auto overflow-x-clip">
         {/* LEFT COLUMN: 20-Car Live Timing Tower */}
-        <section className="lg:col-span-4 xl:col-span-3 bg-[#11151E] border border-slate-800 rounded-xl flex flex-col overflow-hidden">
+        <section className={`${mobilePitTab === 'TIMING' ? 'flex' : 'hidden'} lg:flex lg:col-span-4 xl:col-span-3 min-w-0 bg-[#11151E] border border-slate-800 rounded-xl flex-col overflow-hidden`}>
           <div className="px-3 py-2 border-b border-slate-800 flex items-center justify-between text-[11px] font-mono-num text-slate-400">
             <span className="font-black text-white uppercase flex items-center gap-1.5 tracking-wide">
               <span className="w-2 h-2 rounded-full bg-[#E10600] animate-pulse" />
@@ -904,34 +964,34 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
         </section>
 
         {/* CENTER COLUMN: 2D Live Circuit / Live Telemetry Switcher + Radio Feed */}
-        <section className="lg:col-span-8 xl:col-span-5 flex flex-col gap-3">
+        <section className={`${mobilePitTab === 'DRIVE' || mobilePitTab === 'RADAR' ? 'flex' : 'hidden'} lg:flex lg:col-span-8 xl:col-span-5 min-w-0 flex-col gap-3`}>
           {/* Switcher Header */}
-          <div className="bg-[#11151E] border border-slate-800 rounded-xl p-3 flex flex-col gap-3 flex-1">
-            <div className="flex items-center justify-between">
-              <div className="flex bg-[#090B10] p-1 rounded-lg border border-slate-800 text-xs">
+          <div className={`${mobilePitTab === 'DRIVE' ? 'flex' : 'hidden'} lg:flex min-w-0 bg-[#11151E] border border-slate-800 rounded-xl p-2.5 sm:p-3 flex-col gap-2.5 flex-1 overflow-hidden`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+              <div className="flex bg-[#090B10] p-1 rounded-lg border border-slate-800 text-[11px] sm:text-xs max-w-full overflow-x-auto">
                 <button
                   onClick={() => setCenterView('track')}
-                  className={`px-3 py-1 rounded font-bold cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1 rounded font-bold cursor-pointer whitespace-nowrap ${
                     centerView === 'track' ? 'bg-[#E10600] text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  Circuit 2D Live
+                  Circuit 2D
                 </button>
                 <button
                   onClick={() => setCenterView('cockpit')}
-                  className={`px-3 py-1 rounded font-bold cursor-pointer flex items-center gap-1 ${
+                  className={`px-2.5 sm:px-3 py-1 rounded font-bold cursor-pointer flex items-center gap-1 whitespace-nowrap ${
                     centerView === 'cockpit' ? 'bg-[#E10600] text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <Gauge className="w-3.5 h-3.5" /> Volant Cockpit
+                  <Gauge className="w-3.5 h-3.5" /> Cockpit
                 </button>
                 <button
                   onClick={() => setCenterView('telemetry')}
-                  className={`px-3 py-1 rounded font-bold cursor-pointer flex items-center gap-1 ${
+                  className={`px-2.5 sm:px-3 py-1 rounded font-bold cursor-pointer flex items-center gap-1 whitespace-nowrap ${
                     centerView === 'telemetry' ? 'bg-[#E10600] text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <Activity className="w-3.5 h-3.5" /> Courbes Data
+                  <Activity className="w-3.5 h-3.5" /> Data
                 </button>
               </div>
 
@@ -949,7 +1009,7 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
             </div>
 
             {centerView === 'track' ? (
-              <div className="flex-1 min-h-[340px] bg-[#0B0E15] rounded-xl border border-slate-800/80 p-2 relative">
+              <div className="flex-1 min-w-0 min-h-[240px] lg:min-h-[340px] bg-[#0B0E15] rounded-xl border border-slate-800/80 p-2 relative overflow-hidden">
                 <TrackMap2D
                   circuit={race.circuit}
                   cars={race.cars}
@@ -997,10 +1057,24 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
                 ].filter((v, i, arr) => arr.indexOf(v) === i)}
               />
             )}
+            {race.radioLog[0] && (
+              <button
+                type="button"
+                onClick={() => setMobilePitTab('RADAR')}
+                className="lg:hidden w-full min-w-0 text-left px-2.5 py-1.5 rounded-lg bg-[#0B0E15] border border-slate-800 text-[11px] flex items-center gap-2 overflow-hidden"
+              >
+                <span className="font-mono-num text-[10px] text-[#E10600] font-bold shrink-0">
+                  📻 T{race.radioLog[0].lap}
+                </span>
+                <span className="text-slate-300 truncate min-w-0 flex-1">
+                  <strong className="text-white">[{race.radioLog[0].sender}]</strong> {race.radioLog[0].text}
+                </span>
+              </button>
+            )}
           </div>
 
           {/* Live Weather Radar (Next 12 Laps) */}
-          <div className="bg-[#11151E] border border-slate-800 rounded-xl p-3">
+          <div className={`${mobilePitTab === 'RADAR' ? 'block' : 'hidden'} lg:block min-w-0 bg-[#11151E] border border-slate-800 rounded-xl p-3 overflow-hidden`}>
             <div className="flex items-center justify-between mb-1.5 text-xs">
               <span className="font-display font-bold uppercase text-white flex items-center gap-1.5">
                 <CloudRain className="w-4 h-4 text-sky-400" /> Radar Météo Live (12 prochains tours)
@@ -1045,7 +1119,7 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
           </div>
 
           {/* Live Race Radio & Events Log */}
-          <div className="bg-[#11151E] border border-slate-800 rounded-xl p-3">
+          <div className={`${mobilePitTab === 'RADAR' ? 'block' : 'hidden'} lg:block min-w-0 bg-[#11151E] border border-slate-800 rounded-xl p-3 overflow-hidden`}>
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-display font-bold uppercase text-white flex items-center gap-1.5">
                 <Radio className="w-4 h-4 text-[#E10600]" /> Radio Ingénieur & Direction de Course
@@ -1082,7 +1156,7 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
         </section>
 
         {/* RIGHT COLUMN: Strategy & Telemetry Command Deck (1 car for Driver, 2 cars with independent tactics for Manager!) */}
-        <section className="lg:col-span-12 xl:col-span-4 flex flex-col gap-3">
+        <section className={`${mobilePitTab === 'DRIVE' ? 'flex' : 'hidden'} lg:flex lg:col-span-12 xl:col-span-4 min-w-0 flex-col gap-3`}>
           {mode === 'manager' && controlledCars.length >= 2 && (
             <div className="f1-card rounded-xl p-1.5 grid grid-cols-3 gap-1 text-[11px] font-bold">
               {(
@@ -1127,7 +1201,7 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
             return (
               <div
                 key={car.driverId}
-                className="bg-[#11151E] border border-slate-800 rounded-xl p-4 space-y-3.5"
+                className="min-w-0 bg-[#11151E] border border-slate-800 rounded-xl p-3 sm:p-4 space-y-3 overflow-hidden"
               >
                 {/* Car Banner */}
                 <div className="flex items-center justify-between pb-2.5 border-b border-slate-800">
@@ -1441,6 +1515,120 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
                       </div>
                     )}
 
+                    {/* Live AI Strategist Advice + FIA 2-Dry-Compound Rule */}
+                    {(() => {
+                      const wetRaceUsed =
+                        car.compound === 'INTER' ||
+                        car.compound === 'WET' ||
+                        race.currentWeather.waterLevel >= 18;
+                      const fiaTwoDryOk = wetRaceUsed || (car.usedDryCompounds?.length ?? 0) >= 2;
+                      let adviceText = 'Stratégie nominale — fenêtre pneus & ERS sous contrôle.';
+                      let adviceActionLabel: string | null = null;
+                      let advicePatch: Partial<RaceCarState> | null = null;
+                      let adviceUrgent = false;
+
+                      if (race.currentWeather.waterLevel >= 58 && car.compound !== 'WET' && !car.pitPending) {
+                        adviceText = '⛈️ Piste détrempée : chausser WET maintenant !';
+                        adviceActionLabel = 'Box WET';
+                        advicePatch = { nextCompound: 'WET', pitPending: true };
+                        adviceUrgent = true;
+                      } else if (
+                        race.currentWeather.waterLevel >= 20 &&
+                        car.compound !== 'INTER' &&
+                        car.compound !== 'WET' &&
+                        !car.pitPending
+                      ) {
+                        adviceText = '🌧️ Pluie en piste : arrêt INTER conseillé !';
+                        adviceActionLabel = 'Box INTER';
+                        advicePatch = { nextCompound: 'INTER', pitPending: true };
+                        adviceUrgent = true;
+                      } else if (
+                        race.currentWeather.waterLevel < 10 &&
+                        (car.compound === 'INTER' || car.compound === 'WET') &&
+                        !car.pitPending
+                      ) {
+                        const dryComp: TireCompound = remainingLaps <= 16 ? 'SOFT' : 'MEDIUM';
+                        adviceText = `☀️ Piste sèche : repasser en slicks (${TIRE_SPECS[dryComp].label}) !`;
+                        adviceActionLabel = `Box ${TIRE_SPECS[dryComp].short}`;
+                        advicePatch = { nextCompound: dryComp, pitPending: true };
+                        adviceUrgent = true;
+                      } else if (
+                        (car.tireLife <= 32 ||
+                          ((race.flag === 'SC' || race.flag === 'VSC') &&
+                            car.tireLife <= 58 &&
+                            remainingLaps >= 8)) &&
+                        !car.pitPending &&
+                        remainingLaps >= 4
+                      ) {
+                        let recComp: TireCompound =
+                          remainingLaps <= 14 ? 'SOFT' : remainingLaps <= 28 ? 'MEDIUM' : 'HARD';
+                        if (!fiaTwoDryOk && (car.usedDryCompounds ?? []).includes(recComp)) {
+                          recComp = (car.usedDryCompounds ?? []).includes('MEDIUM') ? 'HARD' : 'MEDIUM';
+                        }
+                        const prefix =
+                          race.flag === 'SC' || race.flag === 'VSC'
+                            ? `🚨 Fenêtre ${race.flag} (-coût stands)`
+                            : `🛞 Usure ${Math.round(car.tireLife)}%`;
+                        adviceText = `${prefix} : Box ${TIRE_SPECS[recComp].label} conseillé`;
+                        adviceActionLabel = `Box ${TIRE_SPECS[recComp].short}`;
+                        advicePatch = { nextCompound: recComp, pitPending: true };
+                        adviceUrgent = true;
+                      } else if (car.ersPct >= 90 && car.ersMode !== 'OVERTAKE' && car.ersMode !== 'HOTLAP') {
+                        adviceText = `⚡ Batterie ERS pleine (${Math.round(car.ersPct)}%) : activer Dépassement`;
+                        adviceActionLabel = 'ERS Dépas.';
+                        advicePatch = { ersMode: 'OVERTAKE' };
+                      } else if (car.ersPct <= 14 && car.ersMode !== 'HARVEST') {
+                        adviceText = `🔋 Batterie ERS basse (${Math.round(car.ersPct)}%) : recharger`;
+                        adviceActionLabel = 'ERS Rech.';
+                        advicePatch = { ersMode: 'HARVEST' };
+                      }
+
+                      return (
+                        <div
+                          className={`rounded-xl px-2.5 py-2 border text-[11px] flex flex-col gap-1.5 ${
+                            adviceUrgent
+                              ? 'bg-amber-500/15 border-amber-400/60 text-amber-100'
+                              : 'bg-[#0B0E15] border-slate-800 text-slate-300'
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span className="font-bold text-[10px] uppercase text-sky-300">
+                              🧠 Stratège IA
+                            </span>
+                            <span
+                              className={`text-[9px] font-mono-num px-1.5 py-0.5 rounded font-bold border ${
+                                fiaTwoDryOk
+                                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                                  : 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+                              }`}
+                            >
+                              {wetRaceUsed
+                                ? '✓ Règle FIA Pluie OK'
+                                : fiaTwoDryOk
+                                ? '✓ FIA 2 Gommes OK'
+                                : `FIA: ${car.usedDryCompounds?.length ?? 1}/2 gomme sèche`}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="leading-snug">{adviceText}</span>
+                            {advicePatch && adviceActionLabel && (
+                              <button
+                                type="button"
+                                onClick={() => updateCarControl(car.driverId, advicePatch!)}
+                                className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase shrink-0 cursor-pointer ${
+                                  adviceUrgent
+                                    ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+                                    : 'bg-sky-500 hover:bg-sky-400 text-slate-950'
+                                }`}
+                              >
+                                {adviceActionLabel}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
+
                     {/* PIT STOP CALL + AWS PIT REJOIN WINDOW PREDICTOR */}
                     <div className="bg-[#0B0E15] border border-slate-800 rounded-xl p-2.5 space-y-2">
                       <div className="flex items-center justify-between text-[11px]">
@@ -1479,42 +1667,44 @@ export const LiveRacePitWall: React.FC<LiveRacePitWallProps> = ({
                           </div>
                         );
                       })()}
-                      <div className="flex items-center gap-1.5">
-                        {(['SOFT', 'MEDIUM', 'HARD', 'INTER', 'WET'] as TireCompound[]).map((c) => {
-                          const sp = TIRE_SPECS[c];
-                          const sel = car.nextCompound === c;
-                          const rem = car.tireSetsRemaining?.[c];
-                          return (
-                            <button
-                              key={c}
-                              onClick={() => updateCarControl(car.driverId, { nextCompound: c })}
-                              className={`w-9 h-9 rounded-lg font-mono-num text-[11px] font-black border cursor-pointer flex flex-col items-center justify-center leading-none ${
-                                sel
-                                  ? sp.bgClass
-                                  : 'bg-[#11151E] border-slate-800 text-slate-500 hover:text-white'
-                              }`}
-                              title={
-                                rem !== undefined
-                                  ? `${sp.label} : ${rem > 0 ? `${rem} train(s) neuf(s)` : 'train rodé 86%'}`
-                                  : sp.label
-                              }
-                            >
-                              <span>{sp.short}</span>
-                              {rem !== undefined && <span className="text-[8px] mt-0.5 opacity-80">{rem}</span>}
-                            </button>
-                          );
-                        })}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="flex items-center gap-1">
+                          {(['SOFT', 'MEDIUM', 'HARD', 'INTER', 'WET'] as TireCompound[]).map((c) => {
+                            const sp = TIRE_SPECS[c];
+                            const sel = car.nextCompound === c;
+                            const rem = car.tireSetsRemaining?.[c];
+                            return (
+                              <button
+                                key={c}
+                                onClick={() => updateCarControl(car.driverId, { nextCompound: c })}
+                                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg font-mono-num text-[11px] font-black border cursor-pointer flex flex-col items-center justify-center leading-none ${
+                                  sel
+                                    ? sp.bgClass
+                                    : 'bg-[#11151E] border-slate-800 text-slate-500 hover:text-white'
+                                }`}
+                                title={
+                                  rem !== undefined
+                                    ? `${sp.label} : ${rem > 0 ? `${rem} train(s) neuf(s)` : 'train rodé 86%'}`
+                                    : sp.label
+                                }
+                              >
+                                <span>{sp.short}</span>
+                                {rem !== undefined && <span className="text-[8px] mt-0.5 opacity-80">{rem}</span>}
+                              </button>
+                            );
+                          })}
+                        </div>
                         <button
                           onClick={() =>
                             updateCarControl(car.driverId, { pitPending: !car.pitPending })
                           }
-                          className={`flex-1 py-1.5 rounded-lg font-display font-bold uppercase text-xs cursor-pointer transition-colors ${
+                          className={`flex-1 min-w-[110px] py-2 rounded-lg font-display font-bold uppercase text-xs cursor-pointer transition-colors ${
                             car.pitPending
                               ? 'bg-amber-400 text-slate-950 animate-pulse'
                               : 'bg-[#E10600] hover:bg-red-600 text-white'
                           }`}
                         >
-                          {car.pitPending ? 'BOX CONFIRMÉ (Annuler)' : 'BOX CE TOUR'}
+                          {car.pitPending ? 'BOX CONFIRMÉ' : 'BOX CE TOUR'}
                         </button>
                       </div>
                     </div>

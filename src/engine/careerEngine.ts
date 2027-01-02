@@ -3866,6 +3866,35 @@ export function performWeeklyAgendaAction(
   };
 }
 
+export function autoPrepareWeeklyAgenda(state: CareerState): {
+  state: CareerState;
+  actions: WeeklyAgendaActionId[];
+} {
+  let next = state;
+  const actions: WeeklyAgendaActionId[] = [];
+  let guard = 0;
+  while ((next.weeklyActionsRemaining ?? 0) > 0 && guard < 4) {
+    guard++;
+    const done = next.weeklyActionsDone ?? [];
+    let choice: WeeklyAgendaActionId | null = null;
+    if ((next.energy ?? 84) < 58 && !done.includes('REST_LUXURY')) {
+      choice = 'REST_LUXURY';
+    } else if (!done.includes('SIMULATOR')) {
+      choice = 'SIMULATOR';
+    } else if (!done.includes('FITNESS')) {
+      choice = 'FITNESS';
+    } else if (!done.includes('SPONSOR_DAY')) {
+      choice = 'SPONSOR_DAY';
+    } else if (!done.includes('REST_LUXURY')) {
+      choice = 'REST_LUXURY';
+    }
+    if (!choice) break;
+    next = performWeeklyAgendaAction(next, choice);
+    actions.push(choice);
+  }
+  return { state: next, actions };
+}
+
 export function updateHelmetConfig(state: CareerState, helmetConfig: HelmetConfig): CareerState {
   return { ...state, helmetConfig };
 }

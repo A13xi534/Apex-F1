@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Building2,
   CheckCircle,
@@ -107,6 +107,57 @@ export const ManagerPanels: React.FC<ManagerPanelsProps> = ({
   const [negotiatingDriver, setNegotiatingDriver] = useState<Driver | null>(null);
   const rivalTeams = state.teams.filter((t) => t.id !== team.id);
   const [protestTargetId, setProtestTargetId] = useState<string>(rivalTeams[0]?.id ?? '');
+  const [subTab, setSubTab] = useState<'rd' | 'team' | 'finances'>(tab);
+
+  useEffect(() => {
+    setSubTab(tab);
+  }, [tab]);
+
+  const subTabBar = (
+    <div className="flex flex-wrap gap-2 bg-[#11151E] border border-slate-800 rounded-2xl p-2">
+      <button
+        onClick={() => setSubTab('rd')}
+        className={`flex-1 min-w-[140px] px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+          subTab === 'rd'
+            ? 'bg-[#E10600] text-white shadow-md shadow-red-950/50'
+            : 'bg-[#0B0E15] text-slate-400 hover:text-white border border-slate-800'
+        }`}
+      >
+        <span>🔬 R&D & Moteurs PU</span>
+        <span className="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-black/30 text-amber-200 font-bold">
+          {team.activeUpgrades.length}/3
+        </span>
+      </button>
+      <button
+        onClick={() => setSubTab('team')}
+        className={`flex-1 min-w-[140px] px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+          subTab === 'team'
+            ? 'bg-sky-500 text-slate-950 shadow-md shadow-sky-950/40'
+            : 'bg-[#0B0E15] text-slate-400 hover:text-white border border-slate-800'
+        }`}
+      >
+        <span>👥 Écurie & Mercato</span>
+        {(state.rookieFp1DoneThisSeason ?? 0) < 2 && (
+          <span className="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-purple-500/30 text-purple-100 font-bold">
+            EL1 {state.rookieFp1DoneThisSeason ?? 0}/2
+          </span>
+        )}
+      </button>
+      <button
+        onClick={() => setSubTab('finances')}
+        className={`flex-1 min-w-[140px] px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+          subTab === 'finances'
+            ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-950/40'
+            : 'bg-[#0B0E15] text-slate-400 hover:text-white border border-slate-800'
+        }`}
+      >
+        <span>💰 Finances & FIA</span>
+        <span className="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-black/25 font-bold">
+          {formatMoney(team.budget)}
+        </span>
+      </button>
+    </div>
+  );
 
   const deptRanks = useMemo(() => {
     const res = {} as Record<CarDepartment, number>;
@@ -118,7 +169,7 @@ export const ManagerPanels: React.FC<ManagerPanelsProps> = ({
   }, [state.teams, team.id]);
 
   // === R&D ENGINEERING TAB ===
-  if (tab === 'rd') {
+  if (subTab === 'rd') {
     const info = DEPARTMENT_INFO[selectedDept];
     const costMult = riskLevel === 'AGGRESSIVE' ? 1.35 : riskLevel === 'SAFE' ? 0.85 : 1.0;
     const gainMult = riskLevel === 'AGGRESSIVE' ? 1.45 : riskLevel === 'SAFE' ? 0.72 : 1.0;
@@ -135,7 +186,8 @@ export const ManagerPanels: React.FC<ManagerPanelsProps> = ({
       team.activeUpgrades.length < 3;
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
+        {subTabBar}
         {/* Top Engineering KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="bg-[#11151E] border border-slate-800 rounded-xl p-4">
@@ -594,7 +646,7 @@ export const ManagerPanels: React.FC<ManagerPanelsProps> = ({
   }
 
   // === FINANCES & SPONSORS TAB ===
-  if (tab === 'finances') {
+  if (subTab === 'finances') {
     const capPct = Math.min(100, Math.round((team.costCapUsed / team.costCapLimit) * 100));
     const fixedSponsorPerRace = team.sponsors.reduce((s, sp) => s + sp.perRacePayout, 0);
     const totalRaces = Math.max(10, state.calendarCircuitIds.length);
@@ -616,7 +668,8 @@ export const ManagerPanels: React.FC<ManagerPanelsProps> = ({
     const loanTakenThisSeason = state.emergencyLoanTakenSeason === state.season;
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
+        {subTabBar}
         <div className="grid md:grid-cols-3 gap-4">
           <div className="bg-[#11151E] border border-slate-800 rounded-xl p-5 space-y-2">
             <div className="text-xs text-slate-400 uppercase flex items-center gap-1.5">
@@ -880,7 +933,8 @@ export const ManagerPanels: React.FC<ManagerPanelsProps> = ({
   ].slice(0, 4);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {subTabBar}
       {/* Active Drivers & Staff */}
       <div className="grid lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 bg-[#11151E] border border-slate-800 rounded-xl p-5 space-y-4">

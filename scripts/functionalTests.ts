@@ -6,6 +6,7 @@ import { MY_TEAM_ENGINE_SUPPLIERS } from '../src/data/feederSeries';
 import { createInitialDrivers, createInitialTeams } from '../src/data/teamsAndDrivers';
 import { simulateQualifyingSession } from '../src/engine/practiceQualiEngine';
 import {
+  autoPrepareWeeklyAgenda,
   createNewDriverCareer,
   createNewManagerCareer,
   grantFactoryMoraleBonus,
@@ -384,6 +385,34 @@ test('13. Choix du Coéquipier au départ (Baquet #2, Transfert grille & Agent l
   const faPick = sFree.drivers.find((d) => d.id === freeAgent.id)!;
   assert.equal(faPick.teamId, 'ferrari');
   assert.equal(faPick.seat, 1);
+});
+
+test('14. Préparation Auto Semaine (autoPrepareWeeklyAgenda) : repos si fatigué, 2 créneaux consommés', () => {
+  const sLow = createNewDriverCareer({
+    firstName: 'Léo',
+    lastName: 'Valen',
+    code: 'VAL',
+    number: 27,
+    nationality: 'France',
+    flag: '🇫🇷',
+    archetype: 'BALANCED',
+    category: 'F1',
+    teamId: 'ferrari',
+    seasonLength: 10,
+  });
+  const tired = { ...sLow, energy: 40, weeklyActionsRemaining: 2, weeklyActionsDone: [] };
+  const res1 = autoPrepareWeeklyAgenda(tired);
+  assert.equal(res1.state.weeklyActionsRemaining, 0);
+  assert.equal(res1.actions.length, 2);
+  assert.equal(res1.actions[0], 'REST_LUXURY');
+  assert.ok(res1.state.energy >= 0 && res1.state.energy <= 100);
+
+  const fresh = { ...sLow, energy: 92, weeklyActionsRemaining: 2, weeklyActionsDone: [] };
+  const res2 = autoPrepareWeeklyAgenda(fresh);
+  assert.equal(res2.state.weeklyActionsRemaining, 0);
+  assert.equal(res2.actions[0], 'SIMULATOR');
+  assert.ok(res2.actions.includes('FITNESS'));
+  assert.ok(res2.state.energy >= 0 && res2.state.energy <= 100);
 });
 
 console.log(`\n✅ TOUS LES TESTS FONCTIONNELS RÉUSSIS (${passed}/${passed}) !`);

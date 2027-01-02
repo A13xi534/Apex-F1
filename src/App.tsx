@@ -44,6 +44,7 @@ import {
   applySprintResultsToCareer,
   applyTrainingMiniGameReward,
   assignPrototypeToDriver,
+  autoPrepareWeeklyAgenda,
   breakColdStreakCoaching,
   buildWeekendTireMap,
   buyLifestyleItem,
@@ -658,6 +659,22 @@ export function App() {
       onPerformAgendaAction={(actionId) =>
         setCareer((prev) => (prev ? performWeeklyAgendaAction(prev, actionId) : null))
       }
+      onAutoPrepareWeek={() => {
+        if (!career) return;
+        const { state: prepared, actions } = autoPrepareWeeklyAgenda(career);
+        if (actions.length === 0) return;
+        setCareer(prepared);
+        const labels: Record<string, string> = {
+          SIMULATOR: 'Simulateur',
+          FITNESS: 'Physique',
+          SPONSOR_DAY: 'Sponsors',
+          REST_LUXURY: 'Repos',
+          JUNIOR_COACH: 'Junior Team',
+        };
+        notifyAction(
+          `⚡ Semaine optimisée : ${actions.map((a) => labels[a] ?? a).join(' + ')} (Énergie ${prepared.energy}%)`
+        );
+      }}
       onUpdateHelmet={(config) =>
         setCareer((prev) => (prev ? updateHelmetConfig(prev, config) : null))
       }

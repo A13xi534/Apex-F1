@@ -1380,7 +1380,7 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
                     Installer APEX F1
                   </h3>
                   <div className="text-[11px] font-mono-num text-emerald-300">
-                    Version 1.5.2 • Web/PWA & Android APK
+                    Version 1.6.0 • Web/PWA & Android APK
                   </div>
                 </div>
               </div>
@@ -1432,14 +1432,14 @@ export const CareerSetupModal: React.FC<CareerSetupModalProps> = ({
 
               <div className="bg-[#090B10] border border-slate-800 rounded-xl p-3 space-y-2">
                 <div className="font-bold text-white flex items-center gap-1.5">
-                  <span>🤖</span> APK Android Signé (v1.5.2 Release)
+                  <span>🤖</span> APK Android Signé (v1.6.0 Release)
                 </div>
                 <div className="rounded-lg bg-amber-500/15 border border-amber-400/40 p-2 text-[11px] text-amber-200 leading-relaxed space-y-1">
                   <div>
                     <strong>Identifiant unique (<code className="text-amber-100">com.apexf1.simulator</code>)</strong> + clé Release permanente (2024–2053) : toutes les futures mises à jour s&apos;installent directement par-dessus.
                   </div>
                   <div>
-                    Si vous venez d&apos;une ancienne version <em>debug</em> (avant v1.5.2), exportez votre sauvegarde JSON depuis le Hub, désinstallez l&apos;ancienne appli (sans cocher <em>Conserver les données</em>), puis installez <code className="text-amber-100">apex-f1-sim-2026.apk</code>. Si Samsung (<em>Bloqueur auto</em>) ou <em>Play Protect</em> avertit, touchez <strong>Plus de détails → Installer quand même</strong>.
+                    Si vous venez d&apos;une ancienne version <em>debug</em> (avant v1.5.1), exportez votre sauvegarde JSON depuis le Hub, désinstallez l&apos;ancienne appli (sans cocher <em>Conserver les données</em>), puis installez <code className="text-amber-100">apex-f1-sim-2026.apk</code>. Si Samsung (<em>Bloqueur auto</em>) ou <em>Play Protect</em> avertit, touchez <strong>Plus de détails → Installer quand même</strong>.
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-400">

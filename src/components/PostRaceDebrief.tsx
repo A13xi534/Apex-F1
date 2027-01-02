@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Award, ChevronRight, Flag, Mic, Star, Trophy, Zap } from 'lucide-react';
 import { CIRCUITS } from '../data/circuits';
 import { formatGap, formatLapTime, TIRE_SPECS } from '../data/constants';
@@ -22,6 +22,7 @@ export const PostRaceDebrief: React.FC<PostRaceDebriefProps> = ({
   onAnswerInterview,
   onContinueToHub,
 }) => {
+  const [debriefTab, setDebriefTab] = useState<'RESULTS' | 'TELEMETRY' | 'PRESS'>('RESULTS');
   const driverMap = useMemo(() => new Map(state.drivers.map((d) => [d.id, d])), [state.drivers]);
   const teamMap = useMemo(() => new Map(state.teams.map((t) => [t.id, t])), [state.teams]);
   const circuit = CIRCUITS.find((c) => c.id === summary.circuitId) ?? CIRCUITS[0];
@@ -65,6 +66,17 @@ export const PostRaceDebrief: React.FC<PostRaceDebriefProps> = ({
     }
     return pressGrades.filter((g) => g.teamId === state.playerTeamId);
   }, [pressGrades, state.mode, state.playerDriverId, state.playerTeamId]);
+
+  const dotdGrade = pressGrades[0] ?? null;
+  const dotdDriver = dotdGrade ? driverMap.get(dotdGrade.driverId) : null;
+  const dotdTeam = dotdGrade ? teamMap.get(dotdGrade.teamId) : null;
+  const dotdResult = dotdGrade ? summary.results.find((r) => r.driverId === dotdGrade.driverId) : null;
+  const dotdIsMine = Boolean(
+    dotdGrade &&
+      (state.mode === 'driver'
+        ? dotdGrade.driverId === state.playerDriverId
+        : dotdGrade.teamId === state.playerTeamId)
+  );
 
   const defaultTelemetryDrivers = useMemo(() => {
     const ids: string[] = [];
@@ -290,8 +302,78 @@ export const PostRaceDebrief: React.FC<PostRaceDebriefProps> = ({
           </div>
         </div>
 
+        {/* Broadcast Driver of the Day Highlight */}
+        {dotdGrade && dotdDriver && dotdTeam && dotdResult && (
+          <div
+            className="f1-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border-2 relative overflow-hidden"
+            style={{
+              borderColor: dotdIsMine ? '#FACC15' : `${dotdTeam.color}88`,
+              backgroundImage: `linear-gradient(100deg, ${dotdTeam.color}28 0%, rgba(17,21,30,0.96) 55%)`,
+            }}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-400/60 flex items-center justify-center text-xl shrink-0">
+                🌟
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono-num uppercase font-black text-amber-300">
+                  <span>Pilote du Jour (Driver of the Day)</span>
+                  {dotdIsMine && (
+                    <span className="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">
+                      Votre écurie !
+                    </span>
+                  )}
+                </div>
+                <div className="font-display italic font-black text-lg sm:text-xl text-white flex items-center gap-2 truncate">
+                  <CountryFlag code={dotdDriver.flag} size="sm" /> {dotdDriver.firstName} {dotdDriver.lastName}
+                  <span className="text-xs font-mono-num not-italic font-semibold text-slate-300">
+                    ({dotdTeam.shortName})
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-300 font-mono-num">
+                  Grille P{dotdResult.gridPosition} → <strong>P{dotdResult.position}</strong> • {dotdResult.overtakesMade} dépassement(s) • {dotdGrade.verdict}
+                </div>
+              </div>
+            </div>
+            <div className="font-mono-num font-black text-2xl px-3.5 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/50 text-amber-200 shrink-0">
+              {dotdGrade.overall.toFixed(1)}<span className="text-xs opacity-70">/10</span>
+            </div>
+          </div>
+        )}
+
+        {/* Clean 3-Tab Debrief Switcher */}
+        <div className="grid grid-cols-3 gap-1.5 bg-[#11151E] border border-slate-800 rounded-2xl p-1.5 text-[11px] sm:text-xs font-bold">
+          <button
+            onClick={() => setDebriefTab('RESULTS')}
+            className={`py-2.5 px-1.5 sm:px-2 rounded-xl cursor-pointer transition-all whitespace-nowrap ${
+              debriefTab === 'RESULTS' ? 'bg-[#E10600] text-white shadow' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <span className="sm:hidden">🏆 Top {summary.results.length}</span>
+            <span className="hidden sm:inline">🏆 Classement ({summary.results.length})</span>
+          </button>
+          <button
+            onClick={() => setDebriefTab('TELEMETRY')}
+            className={`py-2.5 px-1.5 sm:px-2 rounded-xl cursor-pointer transition-all whitespace-nowrap ${
+              debriefTab === 'TELEMETRY' ? 'bg-sky-500 text-slate-950 shadow' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <span className="sm:hidden">📊 Replay</span>
+            <span className="hidden sm:inline">📊 Replay & Data</span>
+          </button>
+          <button
+            onClick={() => setDebriefTab('PRESS')}
+            className={`py-2.5 px-1.5 sm:px-2 rounded-xl cursor-pointer transition-all whitespace-nowrap ${
+              debriefTab === 'PRESS' ? 'bg-amber-400 text-slate-950 shadow' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <span className="sm:hidden">⭐ Notes</span>
+            <span className="hidden sm:inline">⭐ Notes (/10)</span>
+          </button>
+        </div>
+
         {/* Press GP Ratings (/10) Breakdown Card */}
-        <div className="grid lg:grid-cols-12 gap-4">
+        <div className={`${debriefTab === 'PRESS' ? 'grid' : 'hidden'} lg:grid-cols-12 gap-4`}>
           <div className="lg:col-span-7 bg-[#11151E] border border-slate-800 rounded-2xl p-5 space-y-3">
             <h2 className="font-display font-bold text-base uppercase text-white flex items-center gap-2">
               <Star className="w-4 h-4 text-amber-400 fill-amber-400" /> Notes Presse du GP (/10) — Tes Pilotes
@@ -384,17 +466,30 @@ export const PostRaceDebrief: React.FC<PostRaceDebriefProps> = ({
         </div>
 
         {/* Full Telemetry Suite (Chronos, Gaps, Tire Wear, 20-car Stint Gantt!) */}
-        <RaceTelemetrySuite
-          lapHistory={summary.lapHistory}
-          totalLaps={circuit.laps}
-          drivers={state.drivers}
-          teams={state.teams}
-          defaultDriverIds={defaultTelemetryDrivers}
-          summary={summary}
-        />
+        <div className={debriefTab === 'TELEMETRY' ? 'block space-y-5' : 'hidden'}>
+          <RaceReplay2D
+            circuit={circuit}
+            summary={summary}
+            drivers={state.drivers}
+            teams={state.teams}
+            highlightedDriverIds={
+              state.playerDriverId
+                ? [state.playerDriverId]
+                : state.drivers.filter((d) => d.teamId === state.playerTeamId).map((d) => d.id)
+            }
+          />
+          <RaceTelemetrySuite
+            lapHistory={summary.lapHistory}
+            totalLaps={circuit.laps}
+            drivers={state.drivers}
+            teams={state.teams}
+            defaultDriverIds={defaultTelemetryDrivers}
+            summary={summary}
+          />
+        </div>
 
         {/* Full Official Classification Table */}
-        <div className="bg-[#11151E] border border-slate-800 rounded-2xl p-5">
+        <div className={`${debriefTab === 'RESULTS' ? 'block' : 'hidden'} bg-[#11151E] border border-slate-800 rounded-2xl p-5`}>
           <h2 className="font-display font-bold text-base uppercase text-white mb-3 flex items-center gap-2">
             <Trophy className="w-4 h-4 text-amber-400" /> Classement Complet & Relais
           </h2>
@@ -505,19 +600,6 @@ export const PostRaceDebrief: React.FC<PostRaceDebriefProps> = ({
             </table>
           </div>
         </div>
-
-        {/* 2D Accelerated Race Replay Timeline */}
-        <RaceReplay2D
-          circuit={circuit}
-          summary={summary}
-          drivers={state.drivers}
-          teams={state.teams}
-          highlightedDriverIds={
-            state.playerDriverId
-              ? [state.playerDriverId]
-              : state.drivers.filter((d) => d.teamId === state.playerTeamId).map((d) => d.id)
-          }
-        />
 
         <div className="flex justify-end">
           <button

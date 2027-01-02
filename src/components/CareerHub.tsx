@@ -149,6 +149,7 @@ interface CareerHubProps {
   onFoundJuniorTeam: (name: string, color: string) => void;
   onUpgradeJuniorTeam: () => void;
   onPerformAgendaAction: (actionId: WeeklyAgendaActionId) => void;
+  onAutoPrepareWeek: () => void;
   onUpdateHelmet: (config: HelmetConfig) => void;
   onSetDriverRdPref: (dept: CarDepartment) => void;
   onHireAgent: (agentId: string) => void;
@@ -220,6 +221,7 @@ export const CareerHub: React.FC<CareerHubProps> = ({
   onFoundJuniorTeam,
   onUpgradeJuniorTeam,
   onPerformAgendaAction,
+  onAutoPrepareWeek,
   onUpdateHelmet,
   onSetDriverRdPref,
   onHireAgent,
@@ -257,7 +259,14 @@ export const CareerHub: React.FC<CareerHubProps> = ({
   onExitToMenu,
 }) => {
   const [activeTab, setActiveTab] = useState<HubTab>('dashboard');
+  const [seasonSubTab, setSeasonSubTab] = useState<'STANDINGS' | 'TELEMETRY' | 'RECORDS'>('STANDINGS');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (activeTab === 'datalab') {
+      setSeasonSubTab('TELEMETRY');
+    }
+  }, [activeTab]);
   const [mobDashSection, setMobDashSection] = useState<'AGENDA' | 'TOP5' | 'PRESS'>('AGENDA');
   const [showTestingModal, setShowTestingModal] = useState(false);
   const [globalSoundOn, setGlobalSoundOn] = useState(pitWallSound.enabled);
@@ -296,21 +305,28 @@ export const CareerHub: React.FC<CareerHubProps> = ({
     ? driverStandings.findIndex((d) => d.driver.id === playerDriver.id) + 1
     : null;
 
+  const isNavActive = (itemId: HubTab) => {
+    if (activeTab === itemId) return true;
+    if (itemId === 'driver_profile' && activeTab === 'driver_contracts') return true;
+    if (itemId === 'manager_rd' && (activeTab === 'manager_team' || activeTab === 'manager_finances')) return true;
+    if (itemId === 'standings' && activeTab === 'datalab') return true;
+    return false;
+  };
+
   const navItems: { id: HubTab; label: string; icon: React.FC<{ className?: string }>; badge?: string }[] =
     state.mode === 'driver'
       ? [
-          { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
+          { id: 'dashboard', label: 'QG & Semaine', icon: LayoutDashboard },
           {
             id: 'driver_profile',
-            label: 'Pilote & Moteur PU',
+            label: 'Pilote & Contrats',
             icon: User,
-            badge: (playerDriver?.skillPoints ?? 0) > 0 ? `+${playerDriver?.skillPoints}` : undefined,
-          },
-          {
-            id: 'driver_contracts',
-            label: 'Contrats & Cote',
-            icon: Briefcase,
-            badge: state.contractOffers.length > 0 ? String(state.contractOffers.length) : undefined,
+            badge:
+              (playerDriver?.skillPoints ?? 0) > 0
+                ? `+${playerDriver?.skillPoints}`
+                : state.contractOffers.length > 0
+                ? `${state.contractOffers.length} offre`
+                : undefined,
           },
           {
             id: 'lifestyle',
@@ -345,19 +361,16 @@ export const CareerHub: React.FC<CareerHubProps> = ({
               ? '!'
               : undefined,
           },
-          { id: 'standings', label: 'Championnat', icon: Trophy },
-          { id: 'datalab', label: 'Télémétrie', icon: BarChart3 },
+          { id: 'standings', label: 'Saison & Data Lab', icon: Trophy },
         ]
       : [
-          { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
+          { id: 'dashboard', label: 'QG & Semaine', icon: LayoutDashboard },
           {
             id: 'manager_rd',
-            label: 'R&D & Moteurs PU',
+            label: 'Écurie, R&D & Finances',
             icon: FlaskConical,
             badge: team.activeUpgrades.length > 0 ? `${team.activeUpgrades.length}/3` : undefined,
           },
-          { id: 'manager_finances', label: 'Finances & P&L', icon: DollarSign },
-          { id: 'manager_team', label: 'Écurie & Mercato', icon: Users },
           {
             id: 'lifestyle',
             label: 'Vie Manager & VIP',
@@ -388,8 +401,7 @@ export const CareerHub: React.FC<CareerHubProps> = ({
               ? '!'
               : undefined,
           },
-          { id: 'standings', label: 'Championnat', icon: Trophy },
-          { id: 'datalab', label: 'Télémétrie', icon: BarChart3 },
+          { id: 'standings', label: 'Saison & Data Lab', icon: Trophy },
         ];
 
   const handleExportSave = () => {
@@ -522,11 +534,14 @@ export const CareerHub: React.FC<CareerHubProps> = ({
           <nav className="p-2.5 md:p-3 flex md:flex-col gap-1.5 md:gap-1 overflow-x-auto no-scrollbar">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const active = activeTab === item.id;
+              const active = isNavActive(item.id);
               return (
                 <button
                   key={item.id}
-                  onClick={() => setActiveTab(item.id)}
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    if (item.id === 'standings') setSeasonSubTab('STANDINGS');
+                  }}
                   className={`relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer overflow-hidden ${
                     active
                       ? 'bg-gradient-to-r from-slate-800/95 to-slate-800/45 text-white border border-slate-700/90 shadow-md'
@@ -642,12 +657,13 @@ export const CareerHub: React.FC<CareerHubProps> = ({
               <div className="space-y-1">
                 {navItems.map((item) => {
                   const Icon = item.icon;
-                  const active = activeTab === item.id;
+                  const active = isNavActive(item.id);
                   return (
                     <button
                       key={item.id}
                       onClick={() => {
                         setActiveTab(item.id);
+                        if (item.id === 'standings') setSeasonSubTab('STANDINGS');
                         setMobileDrawerOpen(false);
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer ${
@@ -1146,6 +1162,15 @@ export const CareerHub: React.FC<CareerHubProps> = ({
                         )}
                       </div>
                     </div>
+                    {state.weeklyActionsRemaining > 0 && (
+                      <button
+                        type="button"
+                        onClick={onAutoPrepareWeek}
+                        className="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-display font-black uppercase text-[11px] flex items-center gap-1.5 cursor-pointer shrink-0 shadow"
+                      >
+                        <Zap className="w-3.5 h-3.5 fill-current" /> Préparer Auto
+                      </button>
+                    )}
                   </div>
 
                   <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -1266,6 +1291,95 @@ export const CareerHub: React.FC<CareerHubProps> = ({
                           </span>
                         </div>
                         <div className="text-[10px] text-slate-400">{state.rivalry.objectiveText}</div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
+              {/* Contract Clause Objective & PU Reliability Alert Cards */}
+              {!state.seasonFinished && (
+                <div className={`${mobDashSection === 'AGENDA' ? 'grid' : 'hidden'} md:grid md:grid-cols-2 gap-3`}>
+                  {state.contractClause && (() => {
+                    const clause = state.contractClause;
+                    const curPts =
+                      state.mode === 'driver' && state.playerDriverId
+                        ? state.driverStandings[state.playerDriverId] ?? 0
+                        : state.constructorStandings[state.playerTeamId] ?? 0;
+                    const target = Math.max(1, clause.midSeasonTargetPts);
+                    const pct = Math.min(100, Math.round((curPts / target) * 100));
+                    return (
+                      <div className="bg-[#11151E] border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="font-mono-num font-bold uppercase text-amber-300">
+                            🎯 Objectif Contrat & Clauses
+                          </span>
+                          <span className="font-mono-num font-bold text-white">
+                            {curPts} / {target} pts
+                          </span>
+                        </div>
+                        <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              pct >= 100 ? 'bg-emerald-400' : 'bg-gradient-to-r from-[#E10600] to-amber-400'
+                            }`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-num text-slate-400">
+                          <span>
+                            Win <strong className="text-emerald-400">+${clause.winBonus.toFixed(2)}M</strong> • Pod{' '}
+                            <strong className="text-sky-300">+${clause.podiumBonus.toFixed(2)}M</strong>
+                          </span>
+                          <span>Clause sortie : Top {clause.exitMinTeamRank} WCC</span>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {(() => {
+                    const controlled =
+                      state.mode === 'driver' && playerDriver
+                        ? [playerDriver]
+                        : state.drivers.filter((d) => d.teamId === state.playerTeamId);
+                    let maxWear = 0;
+                    let worstLabel = '';
+                    let worstCode = '';
+                    for (const drv of controlled) {
+                      const pool = drv.puPool;
+                      if (!pool) continue;
+                      const pairs: [string, number][] = [
+                        ['ICE', pool.iceWear ?? 0],
+                        ['ERS', pool.ersWear ?? 0],
+                        ['Boîte', pool.gearboxWear ?? 0],
+                      ];
+                      for (const [lbl, w] of pairs) {
+                        if (w > maxWear) {
+                          maxWear = w;
+                          worstLabel = lbl;
+                          worstCode = drv.code;
+                        }
+                      }
+                    }
+                    if (maxWear < 75) return null;
+                    return (
+                      <div className="bg-rose-950/35 border border-rose-500/60 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="text-[11px] font-mono-num font-black uppercase text-rose-300">
+                            🔧 Alerte Fiabilité Moteur PU
+                          </div>
+                          <div className="text-xs text-slate-200 mt-0.5">
+                            <strong>{worstCode}</strong> — {worstLabel} usé à{' '}
+                            <strong className="text-rose-400">{Math.round(maxWear)}%</strong> (risque DNF !).
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab(state.mode === 'driver' ? 'driver_profile' : 'manager_rd')}
+                          className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                        >
+                          Moteur PU →
+                        </button>
                       </div>
                     );
                   })()}
@@ -1745,8 +1859,50 @@ export const CareerHub: React.FC<CareerHubProps> = ({
             </Suspense>
           )}
 
-          {activeTab === 'standings' && (
-            <div className="space-y-6">
+          {(activeTab === 'standings' || activeTab === 'datalab') && (
+            <div className="space-y-5">
+              {/* 3-View Unified Saison & Data Lab Switcher */}
+              <div className="grid grid-cols-3 gap-1.5 bg-[#11151E] border border-slate-800 rounded-2xl p-1.5 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('standings');
+                    setSeasonSubTab('STANDINGS');
+                  }}
+                  className={`py-2.5 px-2 rounded-xl cursor-pointer transition-all truncate ${
+                    seasonSubTab === 'STANDINGS' ? 'bg-[#E10600] text-white shadow' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  🏆 Classements
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('standings');
+                    setSeasonSubTab('TELEMETRY');
+                  }}
+                  className={`py-2.5 px-2 rounded-xl cursor-pointer transition-all truncate ${
+                    seasonSubTab === 'TELEMETRY' ? 'bg-sky-500 text-slate-950 shadow' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  📊 Télémétrie & Replay
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('standings');
+                    setSeasonSubTab('RECORDS');
+                  }}
+                  className={`py-2.5 px-2 rounded-xl cursor-pointer transition-all truncate ${
+                    seasonSubTab === 'RECORDS' ? 'bg-amber-400 text-slate-950 shadow' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  👑 Palmarès & Records
+                </button>
+              </div>
+
+              {seasonSubTab === 'STANDINGS' && (
+                <>
               {/* Championship Progression Curve */}
               <div className="bg-[#11151E] border border-slate-800 rounded-xl p-5 space-y-3">
                 <div className="flex items-center justify-between">
@@ -1922,8 +2078,21 @@ export const CareerHub: React.FC<CareerHubProps> = ({
                           </div>
                         )}
                         {winner && (
-                          <div className="mt-1 pt-1 border-t border-slate-800 text-[11px] text-amber-300 font-semibold">
-                            🏆 {winner.firstName[0]}. {winner.lastName}
+                          <div className="mt-1 pt-1 border-t border-slate-800 flex items-center justify-between gap-2 text-[11px] text-amber-300 font-semibold">
+                            <span className="truncate">🏆 {winner.firstName[0]}. {winner.lastName}</span>
+                            {done && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedRaceRound(c.round);
+                                  setActiveTab('standings');
+                                  setSeasonSubTab('TELEMETRY');
+                                }}
+                                className="text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300 hover:bg-sky-500/30 cursor-pointer shrink-0"
+                              >
+                                📊 Replay
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>
@@ -1931,7 +2100,11 @@ export const CareerHub: React.FC<CareerHubProps> = ({
                   })}
                 </div>
               </div>
+                </>
+              )}
 
+              {seasonSubTab === 'RECORDS' && (
+                <>
               {/* Official F1 All-Time Historical Record Book */}
               <div className="bg-[#11151E] border border-slate-800 rounded-xl p-5 space-y-3">
                 <div>
@@ -2132,11 +2305,11 @@ export const CareerHub: React.FC<CareerHubProps> = ({
                   </div>
                 )}
               </div>
-            </div>
-          )}
+                </>
+              )}
 
-          {activeTab === 'datalab' && (
-            <div className="space-y-6">
+              {seasonSubTab === 'TELEMETRY' && (
+                <div className="space-y-6">
               {/* Brand-New Corner-by-Corner Lap Telemetry Trace! */}
               <CornerTelemetryTraceChart
                 circuits={calendar}
@@ -2217,6 +2390,8 @@ export const CareerHub: React.FC<CareerHubProps> = ({
                 </h3>
                 <GridPerformanceBarChart teams={state.teams} playerTeamId={team.id} />
               </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -2227,28 +2402,34 @@ export const CareerHub: React.FC<CareerHubProps> = ({
         {(
           state.mode === 'manager'
             ? [
-                { id: 'dashboard' as HubTab, label: 'Hub', icon: LayoutDashboard },
-                { id: 'manager_rd' as HubTab, label: 'R&D', icon: FlaskConical },
-                { id: 'manager_team' as HubTab, label: 'Écurie', icon: Users },
-                { id: 'manager_finances' as HubTab, label: 'Finances', icon: DollarSign },
+                { id: 'dashboard' as HubTab, label: 'QG', icon: LayoutDashboard },
+                { id: 'manager_rd' as HubTab, label: 'Écurie', icon: FlaskConical },
+                { id: 'media' as HubTab, label: 'Médias', icon: Newspaper, alert: Boolean(state.pendingInterview || state.pendingEvent || state.rivalPressConference) },
+                { id: 'standings' as HubTab, label: 'Saison', icon: Trophy },
               ]
             : [
-                { id: 'dashboard' as HubTab, label: 'Hub', icon: LayoutDashboard },
+                { id: 'dashboard' as HubTab, label: 'QG', icon: LayoutDashboard },
                 { id: 'driver_profile' as HubTab, label: 'Pilote', icon: User },
-                { id: 'lifestyle' as HubTab, label: 'Vie Perso', icon: Heart },
-                { id: 'training' as HubTab, label: 'Jeux', icon: Gamepad2 },
+                { id: 'media' as HubTab, label: 'Médias', icon: Newspaper, alert: Boolean(state.pendingInterview || state.pendingEvent || state.rivalPressConference) },
+                { id: 'standings' as HubTab, label: 'Saison', icon: Trophy },
               ]
         ).map((item) => {
           const Ic = item.icon;
-          const active = activeTab === item.id;
+          const active = isNavActive(item.id);
           return (
             <button
               key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold cursor-pointer ${
+              onClick={() => {
+                setActiveTab(item.id);
+                if (item.id === 'standings') setSeasonSubTab('STANDINGS');
+              }}
+              className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold cursor-pointer ${
                 active ? 'text-white bg-[#1A2130]' : 'text-slate-400'
               }`}
             >
+              {'alert' in item && item.alert && (
+                <span className="w-2 h-2 rounded-full bg-[#E10600] absolute top-1 right-3 animate-pulse" />
+              )}
               <Ic className={`w-4 h-4 mb-0.5 ${active ? 'text-[#E10600]' : 'text-slate-400'}`} />
               <span>{item.label}</span>
             </button>

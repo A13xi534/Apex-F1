@@ -72,14 +72,21 @@ export const RaceTelemetrySuite: React.FC<RaceTelemetrySuiteProps> = ({
   }, [selectedIds, driverMap, teamMap]);
 
   const activeDriversInRace = useMemo(() => {
-    if (summary) {
-      return summary.results.map((r) => ({ id: r.driverId, pos: r.position }));
-    }
-    const latest = new Map<string, LapTelemetry>();
-    lapHistory.forEach((h) => latest.set(h.driverId, h));
-    return Array.from(latest.values())
-      .sort((a, b) => a.position - b.position)
-      .map((l) => ({ id: l.driverId, pos: l.position }));
+    const raw = summary
+      ? summary.results.map((r) => ({ id: r.driverId, pos: r.position }))
+      : (() => {
+          const latest = new Map<string, LapTelemetry>();
+          lapHistory.forEach((h) => latest.set(h.driverId, h));
+          return Array.from(latest.values())
+            .sort((a, b) => a.position - b.position)
+            .map((l) => ({ id: l.driverId, pos: l.position }));
+        })();
+    const seen = new Set<string>();
+    return raw.filter((item) => {
+      if (seen.has(item.id)) return false;
+      seen.add(item.id);
+      return true;
+    });
   }, [lapHistory, summary]);
 
   const toggleDriver = (id: string) => {

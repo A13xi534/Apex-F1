@@ -69,7 +69,14 @@ export const RaceReplay2D: React.FC<RaceReplay2DProps> = ({
 
   const { replayCars, activeFlag, pitEventsThisLap } = useMemo(() => {
     const entries = byLap.get(currentLapInt) ?? byLap.get(1) ?? [];
-    const sorted = [...entries].sort((a, b) => a.position - b.position);
+    const seen = new Set<string>();
+    const sorted = [...entries]
+      .sort((a, b) => a.position - b.position)
+      .filter((h) => {
+        if (seen.has(h.driverId)) return false;
+        seen.add(h.driverId);
+        return true;
+      });
     const flag: RaceFlag = sorted[0]?.flag ?? 'GREEN';
     const pits: string[] = [];
 

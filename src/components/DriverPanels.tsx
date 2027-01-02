@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Award, Briefcase, CheckCircle2, Flame, Plus, Sparkles, TrendingUp, Users } from 'lucide-react';
 import { DRIVER_TRAITS, PERSONAL_AGENTS } from '../data/careerDeepData';
 import {
@@ -47,6 +47,11 @@ export const DriverPanels: React.FC<DriverPanelsProps> = ({
   const [negotiatingOffer, setNegotiatingOffer] = useState<ContractOffer | null>(null);
   const rivalTeams = state.teams.filter((t) => t.id !== team.id);
   const [probeTeamId, setProbeTeamId] = useState<string>(rivalTeams[0]?.id ?? '');
+  const [subTab, setSubTab] = useState<'profile' | 'contracts'>(tab);
+
+  useEffect(() => {
+    setSubTab(tab);
+  }, [tab]);
 
   // Head-to-Head statistics across completed races
   const h2h = useMemo(() => {
@@ -86,9 +91,45 @@ export const DriverPanels: React.FC<DriverPanelsProps> = ({
     };
   }, [state.completedRaces, player.id, teammate]);
 
-  if (tab === 'contracts') {
+  const subTabBar = (
+    <div className="flex flex-wrap gap-2 bg-[#11151E] border border-slate-800 rounded-2xl p-2">
+      <button
+        onClick={() => setSubTab('profile')}
+        className={`flex-1 min-w-[155px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all ${
+          subTab === 'profile'
+            ? 'bg-[#E10600] text-white shadow-md shadow-red-950/50'
+            : 'bg-[#0B0E15] text-slate-400 hover:text-white border border-slate-800'
+        }`}
+      >
+        <span>🏎️ Profil, Compétences & PU</span>
+        {(player.skillPoints ?? 0) > 0 && (
+          <span className="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-black">
+            +{player.skillPoints} pt
+          </span>
+        )}
+      </button>
+      <button
+        onClick={() => setSubTab('contracts')}
+        className={`flex-1 min-w-[155px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all ${
+          subTab === 'contracts'
+            ? 'bg-sky-500 text-slate-950 shadow-md shadow-sky-950/40'
+            : 'bg-[#0B0E15] text-slate-400 hover:text-white border border-slate-800'
+        }`}
+      >
+        <span>📝 Contrats, Cote & Agent</span>
+        {state.contractOffers.length > 0 && (
+          <span className="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">
+            {state.contractOffers.length} offre{state.contractOffers.length > 1 ? 's' : ''}
+          </span>
+        )}
+      </button>
+    </div>
+  );
+
+  if (subTab === 'contracts') {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
+        {subTabBar}
         {/* Current Contract & Reputation Banner */}
         <div className="grid md:grid-cols-3 gap-4">
           <div className="bg-[#11151E] border border-slate-800 rounded-xl p-5">
@@ -364,7 +405,8 @@ export const DriverPanels: React.FC<DriverPanelsProps> = ({
   const xpPct = Math.min(100, Math.round(((player.xp ?? 0) / 350) * 100));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {subTabBar}
       {/* Top Driver Hero + KPIs */}
       <div className="bg-[#11151E] border border-slate-800 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">

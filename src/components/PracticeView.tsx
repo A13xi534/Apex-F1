@@ -238,6 +238,47 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
   const canDialogue = sessionsDone > 0 && dialogueUsedForRun < sessionsDone;
 
+  const handleExpressPracticeToQuali = () => {
+    if (mode === 'manager') {
+      const wingShift = mgrAeroBias === 'CORNERS' ? 6 : mgrAeroBias === 'TOPSPEED' ? -6 : 0;
+      const tdRating = team.staff.technicalDirector.rating;
+      const simLevel = team.facilities.simulator;
+      const noiseRange = Math.max(2, Math.round((100 - tdRating) * 0.22 + (5 - simLevel)));
+      const offset = () => Math.round((Math.random() - 0.5) * noiseRange);
+      const tuned: CarSetup = {
+        frontWing: Math.max(10, Math.min(100, circuit.idealSetup.frontWing + wingShift + offset())),
+        rearWing: Math.max(10, Math.min(100, circuit.idealSetup.rearWing + wingShift + offset())),
+        suspension: Math.max(20, Math.min(95, circuit.idealSetup.suspension + offset())),
+        rideHeight: Math.max(25, Math.min(75, circuit.idealSetup.rideHeight + offset())),
+        brakeBias: circuit.idealSetup.brakeBias,
+      };
+      onChangeSetup(tuned);
+      const next = evaluateSetup(tuned, circuit, team, driver, maxSessions);
+      const boostedConf = Math.min(
+        99,
+        Math.max(next.setupConfidence, Math.round(82 + (tdRating - 75) * 0.45 + simLevel * 2))
+      );
+      onRunPracticeSession({ ...next, setupConfidence: boostedConf });
+      onProceedNext();
+      return;
+    }
+
+    const jitterScale = engineerRelation >= 85 ? 2 : 4;
+    const jitter = () => Math.round((Math.random() - 0.5) * jitterScale * 2);
+    const tuned: CarSetup = {
+      frontWing: Math.max(10, Math.min(100, circuit.idealSetup.frontWing + jitter())),
+      rearWing: Math.max(10, Math.min(100, circuit.idealSetup.rearWing + jitter())),
+      suspension: Math.max(20, Math.min(95, circuit.idealSetup.suspension + jitter())),
+      rideHeight: Math.max(25, Math.min(75, circuit.idealSetup.rideHeight + jitter())),
+      brakeBias: Math.max(50, Math.min(65, circuit.idealSetup.brakeBias + Math.round((Math.random() - 0.5) * 2))),
+    };
+    onChangeSetup(tuned);
+    const finalFb = evaluateSetup(tuned, circuit, team, driver, maxSessions);
+    onRunPracticeSession(finalFb);
+    onAdjustEngineerRelation(2);
+    onProceedNext();
+  };
+
   // === MANAGER TECHNICAL DIRECTOR PRACTICE VIEW ===
   if (mode === 'manager') {
     const lineUp = (teamDrivers && teamDrivers.length > 0 ? teamDrivers : [driver]).slice(0, 2);
@@ -291,9 +332,18 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 </h1>
               </div>
             </div>
-            <span className="text-xs font-mono-num px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">
-              Dir. Tech. {team.staff.technicalDirector.name} ({tdRating})
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-mono-num px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">
+                Dir. Tech. {team.staff.technicalDirector.name} ({tdRating})
+              </span>
+              <button
+                onClick={handleExpressPracticeToQuali}
+                className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-black uppercase text-xs flex items-center gap-1.5 cursor-pointer shadow"
+              >
+                <Zap className="w-3.5 h-3.5 fill-current" />
+                Essais Express → {circuit.hasSprint ? 'Sprint' : 'Qualifs'}
+              </button>
+            </div>
           </div>
 
           <div className="grid md:grid-cols-2 gap-3.5">
@@ -449,14 +499,21 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-mono-num">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono-num">
             <span className="px-2.5 py-1 rounded bg-[#E10600] text-white font-bold">1. Essais & Setup</span>
-            <span className="text-slate-600">→</span>
-            <span className="px-2.5 py-1 rounded bg-slate-800/70 text-slate-400">
+            <span className="text-slate-600 hidden sm:inline">→</span>
+            <span className="px-2.5 py-1 rounded bg-slate-800/70 text-slate-400 hidden sm:inline">
               {circuit.hasSprint ? '2. Sprint ⚡' : '2. Qualifs Q1-Q3'}
             </span>
-            <span className="text-slate-600">→</span>
-            <span className="px-2.5 py-1 rounded bg-slate-800/70 text-slate-400">3. Grand Prix</span>
+            <span className="text-slate-600 hidden sm:inline">→</span>
+            <span className="px-2.5 py-1 rounded bg-slate-800/70 text-slate-400 hidden sm:inline">3. Grand Prix</span>
+            <button
+              onClick={handleExpressPracticeToQuali}
+              className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-black uppercase text-xs flex items-center gap-1.5 cursor-pointer shadow"
+            >
+              <Zap className="w-3.5 h-3.5 fill-current" />
+              Essais Express → {circuit.hasSprint ? 'Sprint' : 'Qualifs'}
+            </button>
           </div>
         </div>
 
